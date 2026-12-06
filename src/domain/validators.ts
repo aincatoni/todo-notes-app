@@ -7,6 +7,7 @@ export type ValidationResult<T> =
 const TITLE_MAX_LENGTH = 80;
 const DESCRIPTION_MAX_LENGTH = 500;
 const PASSWORD_MIN_LENGTH = 6;
+const PASSWORD_MAX_LENGTH = 100;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._@-]{3,30}$/;
 
 export function validateTitle(title: string): ValidationResult<string> {
@@ -43,6 +44,9 @@ export function validateUsername(username: string): ValidationResult<string> {
 export function validatePassword(password: string): ValidationResult<string> {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return { valid: false, error: 'Mínimo 6 caracteres' };
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return { valid: false, error: 'Máximo 100 caracteres' };
   }
   return { valid: true, value: password };
 }

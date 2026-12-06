@@ -7,7 +7,8 @@ export interface User {
 export interface LocalAccount {
   id: string;
   username: string;
-  password: string;
+  passwordHash: string;
+  password?: string;
   displayName?: string;
   createdAt: number;
 }

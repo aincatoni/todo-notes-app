@@ -2,6 +2,7 @@ import { asyncStorageStore } from './adapters/asyncStorageStore';
 import { expoCamera } from './adapters/expoCamera';
 import { expoLocation } from './adapters/expoLocation';
 import { expoNetwork } from './adapters/expoNetwork';
+import { expoPasswordHasher } from './adapters/expoPasswordHasher';
 import { expoPermissions } from './adapters/expoPermissions';
 import { fileSystemPhotos } from './adapters/fileSystemPhotos';
 import { createHttpClient } from './adapters/http';
@@ -12,7 +13,8 @@ import { IdGenerator } from './ports/idGenerator';
 import { AuthService, createAuthService } from './services/authService';
 import { createTaskStorage } from './storage/taskStorage';
 
-export const taskStorage = createTaskStorage(asyncStorageStore);
+export const passwordHasher = expoPasswordHasher;
+export const taskStorage = createTaskStorage(asyncStorageStore, passwordHasher);
 export const secureStore = secureSessionStore;
 export const networkPort = expoNetwork;
 export const permissionPort = expoPermissions;
@@ -38,6 +40,7 @@ export const httpClient = createHttpClient({
 export const authApi = createLocalAuthApi({
   taskStorage,
   clock,
+  hasher: passwordHasher,
 });
 
 authServiceInstance = createAuthService({
@@ -47,6 +50,7 @@ authServiceInstance = createAuthService({
   network: networkPort,
   clock,
   idGenerator: accountIdGenerator,
+  hasher: passwordHasher,
 });
 
 export const authService = authServiceInstance;

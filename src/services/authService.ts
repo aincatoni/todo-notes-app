@@ -1,7 +1,9 @@
 import { createAppError, isAppError } from '../domain/errors';
+import { createLoginRateLimiter, LoginRateLimiter } from '../domain/rateLimiter';
 import { validatePassword, validateUsername } from '../domain/validators';
 import { AuthApi } from '../ports/api';
 import { Clock } from '../ports/clock';
+import { PasswordHasher } from '../ports/hasher';
 import { IdGenerator } from '../ports/idGenerator';
 import { NetworkPort } from '../ports/network';
 import { SecureStore } from '../ports/secureStore';
@@ -35,6 +37,8 @@ export interface AuthServiceDeps {
   network: NetworkPort;
   clock: Clock;
   idGenerator?: IdGenerator;
+  hasher?: PasswordHasher;
+  rateLimiter?: LoginRateLimiter;
 }
 
 export interface AuthService {
@@ -94,6 +98,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
   let state: AuthState = { user: null, session: null };
   let refreshInFlight: Promise<AuthSessionBundle> | null = null;
   const listeners = new Set<(next: AuthState) => void>();
+  const rateLimiter = deps.rateLimiter ?? createLoginRateLimiter(deps.clock);
 
   const setState = (next: AuthState) => {
     state = next;
@@ -187,10 +192,22 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         throw new ValidationDomainError(passValidation.error);
       }
 
-      const result = await deps.authApi.login(
-        userValidation.value,
-        passValidation.value
-      );
+      rateLimiter.assertAllowed(userValidation.value);
+
+      let result;
+      try {
+        result = await deps.authApi.login(
+          userValidation.value,
+          passValidation.value
+        );
+      } catch (err) {
+        if (isAppError(err) && err.code === 'AUTH_INVALID_CREDENTIALS') {
+          rateLimiter.recordFailure(userValidation.value);
+        }
+        throw err;
+      }
+
+      rateLimiter.recordSuccess(userValidation.value);
       const bundle: AuthSessionBundle = {
         user: result.user,
         session: result.session,
@@ -222,16 +239,21 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         throw new ValidationDomainError('Este usuario ya está registrado');
       }
 
+      if (!deps.hasher) {
+        throw new Error('PasswordHasher requerido para registrar cuentas');
+      }
+
       const nowMs = deps.clock.now();
       const id = deps.idGenerator
         ? deps.idGenerator.next()
         : `account-${nowMs}`;
       const trimmedDisplayName = input.displayName?.trim();
+      const passwordHash = await deps.hasher.hash(passValidation.value);
 
       const newAccount: LocalAccount = {
         id,
         username: userValidation.value,
-        password: passValidation.value,
+        passwordHash,
         ...(trimmedDisplayName ? { displayName: trimmedDisplayName } : {}),
         createdAt: nowMs,
       };

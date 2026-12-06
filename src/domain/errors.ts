@@ -51,6 +51,11 @@ export const ERROR_CATALOG: Record<AppErrorCode, ErrorCatalogEntry> = {
     message: 'Tu sesión ha expirado. Inicia sesión nuevamente para continuar.',
     action: 'relogin',
   },
+  AUTH_RATE_LIMITED: {
+    message:
+      'Demasiados intentos fallidos. Espera unos segundos antes de volver a intentarlo.',
+    action: 'inform',
+  },
   API_VALIDATION: {
     message: 'El servidor rechazó los datos enviados. Revisa la tarea.',
     action: 'inform',
