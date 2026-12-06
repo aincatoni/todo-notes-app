@@ -18,6 +18,7 @@ const EXPECTED_CODES: AppErrorCode[] = [
   'NETWORK_TIMEOUT',
   'AUTH_INVALID_CREDENTIALS',
   'AUTH_EXPIRED',
+  'AUTH_RATE_LIMITED',
   'API_VALIDATION',
   'API_SERVER',
   'API_BAD_RESPONSE',
@@ -32,8 +33,8 @@ const VALID_ACTIONS: AppErrorAction[] = [
 ];
 
 describe('Errores de dominio (Domain §7)', () => {
-  it('contiene exactamente los 13 códigos de AppErrorCode en ALL_ERROR_CODES', () => {
-    expect(ALL_ERROR_CODES).toHaveLength(13);
+  it('contiene exactamente los 14 códigos de AppErrorCode en ALL_ERROR_CODES', () => {
+    expect(ALL_ERROR_CODES).toHaveLength(14);
     expect([...ALL_ERROR_CODES].sort()).toEqual([...EXPECTED_CODES].sort());
   });
 
@@ -60,6 +61,7 @@ describe('Errores de dominio (Domain §7)', () => {
   it('asigna acciones específicas esperadas para flujos clave', () => {
     expect(createAppError('PERMISSION_BLOCKED').action).toBe('open_settings');
     expect(createAppError('AUTH_EXPIRED').action).toBe('relogin');
+    expect(createAppError('AUTH_RATE_LIMITED').action).toBe('inform');
     expect(createAppError('CAPTURE_CANCELLED').action).toBe('ignore');
     expect(createAppError('NETWORK_OFFLINE').action).toBe('retry');
   });

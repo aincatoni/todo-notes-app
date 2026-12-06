@@ -87,6 +87,7 @@ describe('Validadores de dominio (Domain §6 y R19)', () => {
     test.each([
       { name: '6 caracteres exactos', input: '123456' },
       { name: 'contraseña larga', input: 'emilyspass' },
+      { name: '100 caracteres exactos', input: 'a'.repeat(100) },
     ])('acepta contraseña válida: $name', ({ input }) => {
       const result = validatePassword(input);
       expect(result).toEqual({ valid: true, value: input });
@@ -95,11 +96,19 @@ describe('Validadores de dominio (Domain §6 y R19)', () => {
     test.each([
       { name: 'vacía', input: '' },
       { name: '5 caracteres', input: '12345' },
-    ])('rechaza contraseña inválida: $name', ({ input }) => {
+    ])('rechaza contraseña corta: $name', ({ input }) => {
       const result = validatePassword(input);
       expect(result).toEqual({
         valid: false,
         error: 'Mínimo 6 caracteres',
+      });
+    });
+
+    it('rechaza contraseña de 101 caracteres (R27)', () => {
+      const result = validatePassword('a'.repeat(101));
+      expect(result).toEqual({
+        valid: false,
+        error: 'Máximo 100 caracteres',
       });
     });
   });
