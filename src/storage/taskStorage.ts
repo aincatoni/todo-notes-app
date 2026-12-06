@@ -1,3 +1,4 @@
+import { assertSafeSegment } from '../domain/validators';
 import { PasswordHasher } from '../ports/hasher';
 import { KeyValueStore } from '../ports/storage';
 import { LocalAccount, User } from '../types/auth';
@@ -157,28 +158,33 @@ export function createTaskStorage(
 
   return {
     async getTasks(userId: string = 'local'): Promise<Task[]> {
-      const raw = await store.get(`${TASKS_V2_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      const raw = await store.get(`${TASKS_V2_PREFIX}${safeUserId}`);
       if (raw !== null) {
         return safeParseArray<Task>(raw) ?? [];
       }
-      return migrateFromV1IfNeeded(userId);
+      return migrateFromV1IfNeeded(safeUserId);
     },
 
     async saveTasks(tasks: Task[], userId: string = 'local'): Promise<void> {
-      await store.set(`${TASKS_V2_PREFIX}${userId}`, JSON.stringify(tasks));
+      const safeUserId = assertSafeSegment(userId);
+      await store.set(`${TASKS_V2_PREFIX}${safeUserId}`, JSON.stringify(tasks));
     },
 
     async clearTasks(userId: string = 'local'): Promise<void> {
-      await store.remove(`${TASKS_V2_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      await store.remove(`${TASKS_V2_PREFIX}${safeUserId}`);
     },
 
     async getOutbox(userId: string): Promise<SyncOperation[]> {
-      const raw = await store.get(`${OUTBOX_V1_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      const raw = await store.get(`${OUTBOX_V1_PREFIX}${safeUserId}`);
       return safeParseArray<SyncOperation>(raw) ?? [];
     },
 
     async saveOutbox(userId: string, ops: SyncOperation[]): Promise<void> {
-      await store.set(`${OUTBOX_V1_PREFIX}${userId}`, JSON.stringify(ops));
+      const safeUserId = assertSafeSegment(userId);
+      await store.set(`${OUTBOX_V1_PREFIX}${safeUserId}`, JSON.stringify(ops));
     },
 
     async getLastUser(): Promise<User | null> {

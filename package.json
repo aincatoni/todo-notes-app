@@ -30,7 +30,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "bun test",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "audit:security": "bun run scripts/security-audit.ts"
   },
   "private": true
 }

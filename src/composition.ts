@@ -1,4 +1,5 @@
 import { asyncStorageStore } from './adapters/asyncStorageStore';
+import { devLogger } from './adapters/devLogger';
 import { expoCamera } from './adapters/expoCamera';
 import { expoLocation } from './adapters/expoLocation';
 import { expoNetwork } from './adapters/expoNetwork';
@@ -13,6 +14,7 @@ import { IdGenerator } from './ports/idGenerator';
 import { AuthService, createAuthService } from './services/authService';
 import { createTaskStorage } from './storage/taskStorage';
 
+export const debugLogger = devLogger;
 export const passwordHasher = expoPasswordHasher;
 export const taskStorage = createTaskStorage(asyncStorageStore, passwordHasher);
 export const secureStore = secureSessionStore;

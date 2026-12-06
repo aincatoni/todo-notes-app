@@ -86,7 +86,7 @@ describe('DebugLogger (R30)', () => {
     expect(nested.apiSecret).toBe(REDACTED_VALUE);
     expect(nested.customToken).toBe(REDACTED_VALUE);
 
-    const items = meta.items as Array<Record<string, unknown>>;
+    const items = meta.items as Record<string, unknown>[];
     expect(items[0].token).toBe(REDACTED_VALUE);
     expect(items[0].safe).toBe('ok');
   });

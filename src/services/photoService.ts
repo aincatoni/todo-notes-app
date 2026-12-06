@@ -1,4 +1,5 @@
 import { createAppError } from '../domain/errors';
+import { assertSafeSegment } from '../domain/validators';
 import { CameraPickerResult, CameraPort, PickedPhotoAsset } from '../ports/camera';
 import { Clock } from '../ports/clock';
 import { PermissionOutcome, PermissionResource } from '../ports/permissions';
@@ -58,6 +59,9 @@ export function createPhotoService(deps: PhotoServiceDeps): PhotoService {
     takenWith: 'camera' | 'gallery',
     params: CapturePhotoParams
   ): Promise<Photo> => {
+    const safeUserId = assertSafeSegment(params.userId);
+    const safeTaskId = assertSafeSegment(params.taskId);
+
     const resource: PermissionResource =
       takenWith === 'camera' ? 'camera' : 'mediaLibrary';
     const outcome = await permissions.ensure(resource);
@@ -80,7 +84,7 @@ export function createPhotoService(deps: PhotoServiceDeps): PhotoService {
     }
 
     const asset = extractValidAsset(rawResult);
-    const relativePath = `photos/${params.userId}/${params.taskId}-${clock.now()}.jpg`;
+    const relativePath = `photos/${safeUserId}/${safeTaskId}-${clock.now()}.jpg`;
     const destUri = await photoFiles.copy(asset.uri, relativePath);
 
     if (params.previousPhoto?.uri && params.previousPhoto.uri !== destUri) {

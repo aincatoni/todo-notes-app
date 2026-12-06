@@ -145,9 +145,9 @@
 
 | Fase | Estado | Evidencia / Entregable clave |
 |---|---|---|
-| **Fase 0** — Rama `unidad3`, `docs/` y `app.json` nativo | `[ ]` Pendiente | Rama `unidad3`, `expo-crypto`, baseline 155 pass |
-| **Fase 1** — `PasswordHasher` (SHA-256 + salt) y `LoginRateLimiter` | `[ ]` Pendiente | `hasher.test.ts`, `rateLimiter.test.ts`, migración `users_v1` |
-| **Fase 2** — `DebugLogger` seguro, `security.test.ts` y `audit:security` | `[ ]` Pendiente | `SEC-01..SEC-08`, anti *path traversal*, script auditoría |
+| **Fase 0** — Rama `unidad3`, `docs/` y `app.json` nativo | `[x]` Completada | Rama `unidad3`, `expo-crypto`, baseline 155 pass |
+| **Fase 1** — `PasswordHasher` (SHA-256 + salt) y `LoginRateLimiter` | `[x]` Completada | `hasher.test.ts`, `rateLimiter.test.ts`, migración `users_v1` (170 pass, 97.18 % líneas) |
+| **Fase 2** — `DebugLogger` seguro, `security.test.ts` y `audit:security` | `[x]` Completada | `SEC-01..SEC-08`, anti *path traversal*, 198 pass, 97.42 % líneas, 0 hallazgos |
 | **Fase 3** — Multi-emulador (Android + iOS) y Development Builds | `[ ]` Pendiente | 2 AVDs + 2 Simulators, scripts escenarios, `Capturas/u3/fase-3/` |
 | **Fase 4** — Depuración avanzada, profiling y `Debugging_Log.md` | `[ ]` Pendiente | RN DevTools/Perf Monitor/logs, fixes TDD, `Capturas/u3/fase-4/` |
 | **Fase 5** — `TEST_IDS` y setup Appium 2 + WebdriverIO | `[ ]` Pendiente | `testIds.test.ts`, Page Objects, smoke Appium |
