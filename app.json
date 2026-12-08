@@ -37,7 +37,8 @@
           "locationWhenInUsePermission": "Usamos tu ubicación para registrar dónde creas cada tarea."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font"
     ]
   }
 }
