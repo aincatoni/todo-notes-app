@@ -3,6 +3,7 @@ set -euo pipefail
 
 APP_ID="com.ipss.todonotesapp"
 ACTION="${1:-help}"
+ADB_BIN="$(command -v adb || echo "$HOME/Library/Android/sdk/platform-tools/adb")"
 
 usage() {
   cat <<EOF
