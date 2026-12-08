@@ -66,7 +66,7 @@ todo-notes-app/
 ├── app.json                             # Plugins Expo SDK 58 y textos de permisos en español
 ├── bunfig.toml                          # Umbral mínimo de cobertura 80 % (domain/services/api/storage)
 ├── eslint.config.js                     # ESLint 9 + eslint-config-expo
-├── Capturas/
+├── docs/evidencias/
 │   ├── 01.png .. 21.png                 # Evidencias preservadas de Unidad 1
 │   └── u2/                              # 18 capturas reales iOS (iPhone) y Android (OnePlus) de Unidad 2
 ├── docs/                                # Documentación viva (Brief.md, Domain.md, Stack.md, Plan.md)
@@ -106,10 +106,10 @@ todo-notes-app/
 
 | Escenario validado | iPhone (iOS) | OnePlus (Android) |
 | :--- | :---: | :---: |
-| **Pantalla de Acceso (`LoginScreen`)**<br/>Selector *Iniciar sesión / Crear cuenta*, ojito mostrar contraseña y chips rápidos `emilys (1)` / `michaelw (2)`. | <img src="Capturas/u2/01-login-ios.png" width="220" alt="Login en iPhone" /> | <img src="Capturas/u2/02-login-android.jpg" width="220" alt="Login en Android" /> |
-| **Registro local (`CU-01b`) y cuenta personalizada**<br/>Creación de cuenta `ain.catoni@gmail.com` en dispositivo y espacio aislado propio con badge limpio en cabecera. | <img src="Capturas/u2/04-aislamiento-ain-ios.png" width="220" alt="Cuenta ain.catoni@gmail.com en iPhone" /> | <img src="Capturas/u2/03-registro-android.jpg" width="220" alt="Crear cuenta en Android" /> |
-| **Aislamiento multiusuario (`R2`)**<br/>`emilys` ve solo su tarea con foto y GPS; `michaelw` inicia completamente aislado con 0 tareas. | <img src="Capturas/u2/06-aislamiento-michaelw-ios.png" width="220" alt="Usuario michaelw aislado en iPhone" /> | <img src="Capturas/u2/05-aislamiento-emilys-android.jpg" width="220" alt="Usuario emilys aislado en Android" /> |
-| **Continuidad 100 % Offline / Modo Avión (`R4`)**<br/>Con Modo Avión activo (ícono de avión en barra de estado), el login y la recuperación de tareas, foto y GPS operan sin red. | <img src="Capturas/u2/07-modo-avion-login-ios.png" width="220" alt="Login en Modo Avión iPhone" /> | <img src="Capturas/u2/08-modo-avion-sesion-ios.png" width="220" alt="Sesión activa en Modo Avión iPhone" /> |
+| **Pantalla de Acceso (`LoginScreen`)**<br/>Selector *Iniciar sesión / Crear cuenta*, ojito mostrar contraseña y chips rápidos `emilys (1)` / `michaelw (2)`. | <img src="docs/evidencias/u2/01-login-ios.png" width="220" alt="Login en iPhone" /> | <img src="docs/evidencias/u2/02-login-android.jpg" width="220" alt="Login en Android" /> |
+| **Registro local (`CU-01b`) y cuenta personalizada**<br/>Creación de cuenta `ain.catoni@gmail.com` en dispositivo y espacio aislado propio con badge limpio en cabecera. | <img src="docs/evidencias/u2/04-aislamiento-ain-ios.png" width="220" alt="Cuenta ain.catoni@gmail.com en iPhone" /> | <img src="docs/evidencias/u2/03-registro-android.jpg" width="220" alt="Crear cuenta en Android" /> |
+| **Aislamiento multiusuario (`R2`)**<br/>`emilys` ve solo su tarea con foto y GPS; `michaelw` inicia completamente aislado con 0 tareas. | <img src="docs/evidencias/u2/06-aislamiento-michaelw-ios.png" width="220" alt="Usuario michaelw aislado en iPhone" /> | <img src="docs/evidencias/u2/05-aislamiento-emilys-android.jpg" width="220" alt="Usuario emilys aislado en Android" /> |
+| **Continuidad 100 % Offline / Modo Avión (`R4`)**<br/>Con Modo Avión activo (ícono de avión en barra de estado), el login y la recuperación de tareas, foto y GPS operan sin red. | <img src="docs/evidencias/u2/07-modo-avion-login-ios.png" width="220" alt="Login en Modo Avión iPhone" /> | <img src="docs/evidencias/u2/08-modo-avion-sesion-ios.png" width="220" alt="Sesión activa en Modo Avión iPhone" /> |
 
 ---
 
@@ -138,10 +138,10 @@ Acción del usuario (Cámara / Galería / GPS)
 
 | Etapa del ciclo de permisos | Captura real | Comportamiento verificado |
 | :--- | :---: | :--- |
-| **Rationale de Ubicación (iPhone)** | <img src="Capturas/u2/09-rationale-ubicacion-ios.png" width="220" alt="Rationale ubicación iOS" /> | Explicación previa en español antes del diálogo de iOS (`R23`). |
-| **Rationale de Cámara (Android)** | <img src="Capturas/u2/10-rationale-camara-android.jpg" width="220" alt="Rationale cámara Android" /> | Explicación previa contextual al pulsar «Tomar foto» (`R22`, `R23`). |
-| **Diálogo Nativo `whenInUse` (Android)** | <img src="Capturas/u2/11-permiso-nativo-android.jpg" width="220" alt="Diálogo nativo ubicación Android" /> | Solicitud exclusivamente en primer plano (*«MIENTRAS LA APP ESTÁ EN USO»*, `R25`). |
-| **Estado Bloqueado → Ajustes (Android)** | <img src="Capturas/u2/12-permiso-bloqueado-android.jpg" width="220" alt="Permisos bloqueados con botón Abrir ajustes" /> | Transición a `Bloqueado` con banner de alerta y acceso directo a Ajustes (`R24`). |
+| **Rationale de Ubicación (iPhone)** | <img src="docs/evidencias/u2/09-rationale-ubicacion-ios.png" width="220" alt="Rationale ubicación iOS" /> | Explicación previa en español antes del diálogo de iOS (`R23`). |
+| **Rationale de Cámara (Android)** | <img src="docs/evidencias/u2/10-rationale-camara-android.jpg" width="220" alt="Rationale cámara Android" /> | Explicación previa contextual al pulsar «Tomar foto» (`R22`, `R23`). |
+| **Diálogo Nativo `whenInUse` (Android)** | <img src="docs/evidencias/u2/11-permiso-nativo-android.jpg" width="220" alt="Diálogo nativo ubicación Android" /> | Solicitud exclusivamente en primer plano (*«MIENTRAS LA APP ESTÁ EN USO»*, `R25`). |
+| **Estado Bloqueado → Ajustes (Android)** | <img src="docs/evidencias/u2/12-permiso-bloqueado-android.jpg" width="220" alt="Permisos bloqueados con botón Abrir ajustes" /> | Transición a `Bloqueado` con banner de alerta y acceso directo a Ajustes (`R24`). |
 
 ---
 
@@ -154,7 +154,7 @@ Acción del usuario (Cámara / Galería / GPS)
 
 | Modal con foto y metadatos (iPhone) | Visor ampliado `PhotoPreviewModal` (iPhone) | Tarjeta completada con foto + GPS (Android) |
 | :---: | :---: | :---: |
-| <img src="Capturas/u2/13-foto-modal-ios.png" width="220" alt="Modal editar con foto en iPhone" /> | <img src="Capturas/u2/14-foto-ampliada-ios.png" width="220" alt="Visor ampliado en iPhone" /> | <img src="Capturas/u2/15-foto-gps-tarjeta-android.jpg" width="220" alt="Tarjeta con foto y GPS en Android" /> |
+| <img src="docs/evidencias/u2/13-foto-modal-ios.png" width="220" alt="Modal editar con foto en iPhone" /> | <img src="docs/evidencias/u2/14-foto-ampliada-ios.png" width="220" alt="Visor ampliado en iPhone" /> | <img src="docs/evidencias/u2/15-foto-gps-tarjeta-android.jpg" width="220" alt="Tarjeta con foto y GPS en Android" /> |
 
 ---
 
@@ -178,7 +178,7 @@ Mediciones reales capturadas desde la misma ubicación física en Santiago de Ch
 
 | Precisión GPS `±11 m` (iPhone) | GPS apagado vs. activo `±14 m` (Android) | Apertura real en Google Maps (Android) |
 | :---: | :---: | :---: |
-| <img src="Capturas/u2/16-gps-precision-ios.png" width="220" alt="GPS ±11 m en iPhone" /> | <img src="Capturas/u2/17-gps-apagado-y-activo-android.jpg" width="220" alt="GPS apagado vs activo en Android" /> | <img src="Capturas/u2/18-abrir-en-mapa-android.jpg" width="220" alt="Google Maps abierto desde la tarea" /> |
+| <img src="docs/evidencias/u2/16-gps-precision-ios.png" width="220" alt="GPS ±11 m en iPhone" /> | <img src="docs/evidencias/u2/17-gps-apagado-y-activo-android.jpg" width="220" alt="GPS apagado vs activo en Android" /> | <img src="docs/evidencias/u2/18-abrir-en-mapa-android.jpg" width="220" alt="Google Maps abierto desde la tarea" /> |
 
 ### 6.3. Optimizaciones de rendimiento, accesibilidad y seguridad (Fase 6)
 * **`React.memo` y `FlatList`:** `TaskItem` envuelto en `React.memo`, `keyExtractor` y `renderTaskItem` memoizados con `useCallback`, y `FlatList` configurada con `initialNumToRender={10}`, `maxToRenderPerBatch={10}` y `windowSize={7}`.
@@ -293,6 +293,6 @@ bun --bun x expo lint
 ## 9. DEMOSTRACIÓN EN VIDEO Y REFERENCIA UNIDAD 1
 
 * 🎬 **Video Demostrativo Unidad 2 en iPhone (YouTube):** [https://youtube.com/shorts/jEDO7ZyLbK8](https://youtube.com/shorts/jEDO7ZyLbK8)
-* 📦 **Entrega anterior (Unidad 1):** preservada íntegramente en el tag Git [`entrega-u1`](../../tree/entrega-u1) y sus capturas originales en [`Capturas/`](Capturas/).
+* 📦 **Entrega anterior (Unidad 1):** preservada íntegramente en el tag Git [`entrega-u1`](../../tree/entrega-u1) y sus capturas originales en [`docs/evidencias/`](docs/evidencias/).
   * Video demostrativo U1 en iPhone: [https://youtube.com/shorts/k3e_sxzy7Bc](https://youtube.com/shorts/k3e_sxzy7Bc)
   * Defensa técnica U1: [https://youtu.be/deRYQaMxEqs](https://youtu.be/deRYQaMxEqs)

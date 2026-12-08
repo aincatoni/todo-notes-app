@@ -6,7 +6,7 @@
 > - Repositorio local unificado: `/Users/aincatoni/Universidad/2026/T3/DESARROLLO DE APLICACIONES MÓVILES/todo-notes-app`
 > - Repositorio GitHub: `https://github.com/aincatoni/todo-notes-app` (base: `main`, tag `entrega-u2`; rama objetivo U3: `unidad3`, tag objetivo: `entrega-u3`)
 > - Documentos de planificación: `/Users/aincatoni/Universidad/2026/T3/DESARROLLO DE APLICACIONES MÓVILES/Unidad3/eva/entrega/` (a sincronizar con `docs/` en Fase 0)
-> - Evidencia visual U3: `Capturas/u3/` (organizada por `fase-3/`, `fase-4/`, `fase-6/`)
+> - Evidencia visual U3: `docs/evidencias/u3/` (organizada por `fase-3/`, `fase-4/`, `fase-6/`)
 
 ---
 
@@ -70,7 +70,7 @@
   1. Verificar y completar perfiles: 2 AVDs Android (`Medium_Phone_API_37.0` + 2.º perfil de pantalla compacta / API distinta) y 2 Simulators iOS (levantando/verificando `CoreSimulatorService` en Xcode).
   2. Generar builds nativos locales (`bunx expo run:android` y `bunx expo run:ios`) verificando que la app abra directamente en `LoginScreen`.
   3. Crear scripts de simulación reproducible: `scripts/emulators/android-scenarios.sh` e `ios-scenarios.sh` (GPS, modo avión, reset/grant permisos, rotación y captura de pantalla).
-  4. Ejecutar smoke manual en los 4 perfiles y guardar capturas en `Capturas/u3/fase-3/`.
+  4. Ejecutar smoke manual en los 4 perfiles y guardar capturas en `docs/evidencias/u3/fase-3/`.
 - **Criterio de salida:** `.apk` y `.app` instalados y corriendo en emuladores Android e iOS con scripts de escenarios operativos y evidencia visual.
 
 ---
@@ -84,7 +84,7 @@
      - **Perf Monitor** (FPS de UI/JS durante scroll con **50+ tareas** en `FlatList`).
      - **`adb logcat` / `xcrun simctl spawn booted log stream`** (análisis de logs nativos).
   3. Reproducir y corregir con TDD al menos 3 hallazgos concretos (ej.: manejo graceful sin cámara física en emulador, ajuste de layout/teclado en pantalla compacta, optimización de renderizado/estabilidad bajo carga o timeout GPS).
-  4. Documentar todo en `docs/Debugging_Log.md` con tabla **Problema → Herramienta → Causa raíz → Solución TDD → Métrica Antes/Después** y capturas en `Capturas/u3/fase-4/`.
+  4. Documentar todo en `docs/Debugging_Log.md` con tabla **Problema → Herramienta → Causa raíz → Solución TDD → Métrica Antes/Después** y capturas en `docs/evidencias/u3/fase-4/`.
 - **Criterio de salida:** `docs/Debugging_Log.md` completo, fixes con pruebas TDD pasando y capturas de DevTools / Perf Monitor / logs guardadas.
 
 ---
@@ -114,7 +114,7 @@
      - `06-camera-permissions.e2e.ts`
      - `07-offline-stability.e2e.ts`
   2. Ejecutar `bun run e2e:android` y `bun run e2e:ios` completos, asegurando independencia entre pruebas (reseteo de estado/permisos entre specs).
-  3. Capturar screenshots automáticos de cierre de cada spec y salidas de consola WebdriverIO en `Capturas/u3/fase-6/`.
+  3. Capturar screenshots automáticos de cierre de cada spec y salidas de consola WebdriverIO en `docs/evidencias/u3/fase-6/`.
 - **Criterio de salida:** 7 / 7 specs E2E pasando en Android Emulator e iOS Simulator sin intervención manual.
 
 ---
@@ -123,7 +123,7 @@
 - **Objetivo:** Consolidar toda la evidencia técnica y académica conforme al formato de entrega oficial.
 - **Actividades:**
   1. Ejecutar verificación final completa: `bun test --coverage`, `tsc --noEmit`, `expo lint`, `audit:security`, `e2e:android`, `e2e:ios`.
-  2. Actualizar `README.md` con guía de emuladores, comandos Appium, resumen de seguridad TDD, tabla de depuración y capturas `Capturas/u3/`.
+  2. Actualizar `README.md` con guía de emuladores, comandos Appium, resumen de seguridad TDD, tabla de depuración y capturas `docs/evidencias/u3/`.
   3. Sincronizar `docs/` ↔ `Unidad3/eva/entrega/` con los resultados y métricas finales reales.
   4. Redactar y exportar el informe **`EVU3_APELLIDO_NOMBRE.pdf`** (máximo 6 páginas, Arial 12, interlineado 1,15, justificado, páginas numeradas, portada institucional).
   5. Empaquetar el código del proyecto en formato `.rar` (excluyendo artefactos pesados regenerables si corresponde o según instrucción de entrega), abrir PR `unidad3 → main`, mergear y crear tag `entrega-u3`.
@@ -148,8 +148,8 @@
 | **Fase 0** — Rama `unidad3`, `docs/` y `app.json` nativo | `[x]` Completada | Rama `unidad3`, `expo-crypto`, baseline 155 pass |
 | **Fase 1** — `PasswordHasher` (SHA-256 + salt) y `LoginRateLimiter` | `[x]` Completada | `hasher.test.ts`, `rateLimiter.test.ts`, migración `users_v1` (170 pass, 97.18 % líneas) |
 | **Fase 2** — `DebugLogger` seguro, `security.test.ts` y `audit:security` | `[x]` Completada | `SEC-01..SEC-08`, anti *path traversal*, 198 pass, 97.42 % líneas, 0 hallazgos |
-| **Fase 3** — Multi-emulador (Android + iOS) y Development Builds | `[ ]` Pendiente | 2 AVDs + 2 Simulators, scripts escenarios, `Capturas/u3/fase-3/` |
-| **Fase 4** — Depuración avanzada, profiling y `Debugging_Log.md` | `[ ]` Pendiente | RN DevTools/Perf Monitor/logs, fixes TDD, `Capturas/u3/fase-4/` |
+| **Fase 3** — Multi-emulador (Android + iOS) y Development Builds | `[ ]` Pendiente | 2 AVDs + 2 Simulators, scripts escenarios, `docs/evidencias/u3/fase-3/` |
+| **Fase 4** — Depuración avanzada, profiling y `Debugging_Log.md` | `[ ]` Pendiente | RN DevTools/Perf Monitor/logs, fixes TDD, `docs/evidencias/u3/fase-4/` |
 | **Fase 5** — `TEST_IDS` y setup Appium 2 + WebdriverIO | `[ ]` Pendiente | `testIds.test.ts`, Page Objects, smoke Appium |
-| **Fase 6** — Suite E2E Appium (7 specs en Android + iOS) | `[ ]` Pendiente | 7/7 specs pasando en ambos SO, `Capturas/u3/fase-6/` |
+| **Fase 6** — Suite E2E Appium (7 specs en Android + iOS) | `[ ]` Pendiente | 7/7 specs pasando en ambos SO, `docs/evidencias/u3/fase-6/` |
 | **Fase 7** — Informe PDF (<= 6 págs), `.rar`, `README.md` y tag `entrega-u3` | `[ ]` Pendiente | `EVU3_APELLIDO_NOMBRE.pdf`, `.rar`, PR a `main`, tag `entrega-u3` |

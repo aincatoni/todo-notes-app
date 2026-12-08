@@ -95,7 +95,7 @@ flowchart TD
 ├─ bunfig.toml                          # coverageThreshold = 0.8
 ├─ eslint.config.js                     # ESLint 9 + eslint-config-expo
 ├─ package.json                         # scripts test, lint, audit:security, e2e:android, e2e:ios
-├─ Capturas/
+├─ docs/evidencias/
 │  ├─ u2/                               # Evidencia heredada U2
 │  └─ u3/                               # Evidencia por fases U3 (emuladores, debugging, Appium)
 ├─ docs/
