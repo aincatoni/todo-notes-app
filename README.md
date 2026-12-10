@@ -1,16 +1,16 @@
-# EVALUACIÓN SUMATIVA UNIDAD Nº 2 — *"Los recursos son muchos"*
-## DESARROLLO DE APLICACIONES MÓVILES (`todo-notes-app` v2)
+# EVALUACIÓN SUMATIVA UNIDAD Nº 3 — Emuladores, Depuración, Seguridad TDD y E2E
+## DESARROLLO DE APLICACIONES MÓVILES (`todo-notes-app` v3)
 
 ---
 
 ### DATOS DE IDENTIFICACIÓN
 * **Institución:** Instituto Profesional San Sebastián (IPSS)
 * **Asignatura:** Desarrollo de Aplicaciones Móviles
-* **Unidad Temática:** Unidad 2 – Conexión con APIs Internas y Periféricos del Dispositivo
+* **Unidad Temática:** Unidad 3 – Emuladores, Depuración, Seguridad TDD y Pruebas Automatizadas E2E
 * **Docente:** Boris Marcelo Belmar Muñoz
 * **Estudiantes:** Pía Alarcón - Ain Cortés
 * **Año:** 2026
-* **Base evolutiva:** `todo-notes-app` Unidad 1 (tag Git `entrega-u1`, rama de trabajo `unidad2`)
+* **Base evolutiva:** `todo-notes-app` Unidad 2 (`main`), rama de trabajo `unidad3`, tag de entrega `entrega-u3`
 
 ---
 
