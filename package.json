@@ -21,18 +21,41 @@
   "devDependencies": {
     "@types/bun": "^1.4.4",
     "@types/react": "~19.3.0",
+    "@wdio/cli": "^10.2.0",
+    "@wdio/local-runner": "^10.2.0",
+    "@wdio/mocha-framework": "^10.2.0",
+    "@wdio/spec-reporter": "^10.2.0",
+    "appium": "^4.0.2",
+    "appium-uiautomator2-driver": "^10.7.0",
+    "appium-xcuitest-driver": "^13.8.6",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "bun test",
     "lint": "expo lint",
-    "audit:security": "bun run scripts/security-audit.ts"
+    "audit:security": "bun run scripts/security-audit.ts",
+    "appium": "ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" ANDROID_SDK_ROOT=\"${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}\" PATH=\"$HOME/Library/Android/sdk/platform-tools:$HOME/Library/Android/sdk/emulator:$PATH\" appium",
+    "e2e:android": "wdio run e2e/wdio.android.conf.ts",
+    "e2e:ios": "wdio run e2e/wdio.ios.conf.ts",
+    "e2e:smoke:android": "wdio run e2e/wdio.android.conf.ts --spec e2e/specs/00-smoke.e2e.ts",
+    "e2e:smoke:ios": "wdio run e2e/wdio.ios.conf.ts --spec e2e/specs/00-smoke.e2e.ts"
+  },
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "expo-file-system",
+          "expo-font"
+        ]
+      }
+    }
   },
   "private": true
 }
