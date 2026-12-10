@@ -1,10 +1,19 @@
-import { createAppError } from '../domain/errors';
+import { createAppError, isAppError } from '../domain/errors';
 import { assertSafeSegment } from '../domain/validators';
 import { CameraPickerResult, CameraPort, PickedPhotoAsset } from '../ports/camera';
 import { Clock } from '../ports/clock';
 import { PermissionOutcome, PermissionResource } from '../ports/permissions';
 import { PhotoFiles } from '../ports/photoFiles';
+import { AppError } from '../types/errors';
 import { Photo } from '../types/task';
+
+/** Maps native camera/simulator errors into a typed AppError. */
+export function mapCameraError(err: unknown): AppError {
+  if (isAppError(err)) {
+    return err;
+  }
+  return createAppError('CAMERA_UNAVAILABLE', err);
+}
 
 export interface PhotoPermissions {
   ensure(resource: PermissionResource): Promise<PermissionOutcome>;

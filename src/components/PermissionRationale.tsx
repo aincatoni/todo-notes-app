@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PermissionResource } from '../ports/permissions';
@@ -43,7 +44,7 @@ export const PermissionRationale: React.FC<PermissionRationaleProps> = ({
         accessibilityRole="button"
         accessibilityLabel="Cerrar explicación de permiso"
       />
-      <View style={styles.card}>
+      <View testID={TEST_IDS.permissionRationale.container} collapsable={false} style={styles.card}>
         <View
           style={[styles.iconCircle, isBlocked && styles.iconCircleBlocked]}
         >
@@ -54,11 +55,14 @@ export const PermissionRationale: React.FC<PermissionRationaleProps> = ({
           />
         </View>
 
-        <Text style={styles.title}>
+        <Text testID={TEST_IDS.permissionRationale.title} style={styles.title}>
           {isBlocked ? `${copy.title} bloqueado` : copy.title}
         </Text>
 
-        <Text style={styles.description}>
+        <Text
+          testID={TEST_IDS.permissionRationale.message}
+          style={styles.description}
+        >
           {isBlocked ? copy.blockedDescription : copy.description}
         </Text>
 
@@ -70,6 +74,7 @@ export const PermissionRationale: React.FC<PermissionRationaleProps> = ({
               pressed && styles.buttonPressed,
             ]}
             accessibilityRole="button"
+            testID={TEST_IDS.permissionRationale.cancelButton}
             accessibilityLabel={isBlocked ? 'Cerrar' : 'Ahora no'}
           >
             <Text style={styles.secondaryButtonText}>
@@ -85,6 +90,7 @@ export const PermissionRationale: React.FC<PermissionRationaleProps> = ({
               pressed && styles.buttonPressed,
             ]}
             accessibilityRole="button"
+            testID={TEST_IDS.permissionRationale.confirmButton}
             accessibilityLabel={isBlocked ? 'Abrir ajustes' : 'Continuar'}
           >
             <Text style={styles.primaryButtonText}>

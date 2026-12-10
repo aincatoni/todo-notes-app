@@ -19,6 +19,7 @@ import { useAuth } from './src/hooks/useAuth';
 import { useTasks } from './src/hooks/useTasks';
 import { usePermissions } from './src/hooks/usePermissions';
 import { GeoLocation, Photo, Task } from './src/types/task';
+import { TEST_IDS } from './src/constants/testIds';
 import { Header } from './src/components/Header';
 import { TaskFilterBar } from './src/components/TaskFilterBar';
 import { TaskItem } from './src/components/TaskItem';
@@ -151,7 +152,7 @@ export default function App() {
         <StatusBar style="dark" />
 
         {authInitializing ? (
-          <View style={styles.authLoadingContainer}>
+          <View testID={TEST_IDS.app.loadingContainer} collapsable={false} style={styles.authLoadingContainer}>
             <ActivityIndicator size="large" color="#2563EB" />
             <Text style={styles.authLoadingText}>Verificando sesión...</Text>
           </View>
@@ -164,7 +165,7 @@ export default function App() {
             onClearError={clearError}
           />
         ) : (
-          <View style={styles.screen}>
+          <View testID={TEST_IDS.app.mainContainer} collapsable={false} style={styles.screen}>
             {/* Encabezado Principal */}
             <Header
               totalCount={stats.total}

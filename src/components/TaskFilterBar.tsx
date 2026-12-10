@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TaskFilter } from '../types/task';
@@ -23,11 +24,12 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
   counts,
 }) => {
   return (
-    <View style={styles.container}>
+    <View testID={TEST_IDS.filterBar.container} collapsable={false} style={styles.container}>
       {/* Barra de búsqueda */}
       <View style={styles.searchWrapper}>
         <Ionicons name="search" size={18} color="#94A3B8" style={styles.searchIcon} />
         <TextInput
+          testID={TEST_IDS.filterBar.searchInput}
           style={styles.searchInput}
           placeholder="Buscar tareas o notas..."
           placeholderTextColor="#94A3B8"
@@ -37,7 +39,13 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           clearButtonMode="while-editing"
         />
         {searchQuery.length > 0 && (
-          <Pressable onPress={() => onSearchChange('')} style={styles.clearButton}>
+          <Pressable
+            testID={TEST_IDS.filterBar.clearSearchButton}
+            onPress={() => onSearchChange('')}
+            style={styles.clearButton}
+            accessibilityRole="button"
+            accessibilityLabel="Limpiar búsqueda"
+          >
             <Ionicons name="close-circle" size={18} color="#94A3B8" />
           </Pressable>
         )}
@@ -46,6 +54,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
       {/* Selector de filtros */}
       <View style={styles.filterTabs}>
         <Pressable
+          testID={TEST_IDS.filterBar.filterAll}
           style={[styles.tab, filter === 'all' && styles.activeTab]}
           onPress={() => onSelectFilter('all')}
         >
@@ -60,6 +69,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         </Pressable>
 
         <Pressable
+          testID={TEST_IDS.filterBar.filterPending}
           style={[styles.tab, filter === 'pending' && styles.activeTab]}
           onPress={() => onSelectFilter('pending')}
         >
@@ -74,6 +84,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         </Pressable>
 
         <Pressable
+          testID={TEST_IDS.filterBar.filterCompleted}
           style={[styles.tab, filter === 'completed' && styles.activeTab]}
           onPress={() => onSelectFilter('completed')}
         >

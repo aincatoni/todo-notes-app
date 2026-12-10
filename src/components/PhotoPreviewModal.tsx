@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import {
   Image,
   Modal,
@@ -28,7 +29,11 @@ export const PhotoPreviewModal: React.FC<PhotoPreviewModalProps> = ({
   }
 
   const content = (
-    <View style={styles.overlay} accessibilityViewIsModal={true}>
+    <View
+      testID={TEST_IDS.photoPreviewModal.container}
+      style={styles.overlay}
+      accessibilityViewIsModal={true}
+    >
       <View style={styles.topBar}>
         <View style={styles.metaInfo}>
           <Ionicons
@@ -48,6 +53,7 @@ export const PhotoPreviewModal: React.FC<PhotoPreviewModalProps> = ({
             pressed && styles.buttonPressed,
           ]}
           accessibilityRole="button"
+          testID={TEST_IDS.photoPreviewModal.closeButton}
           accessibilityLabel="Cerrar vista ampliada"
         >
           <Ionicons name="close" size={24} color="#FFFFFF" />
@@ -61,6 +67,7 @@ export const PhotoPreviewModal: React.FC<PhotoPreviewModalProps> = ({
         accessibilityLabel="Cerrar foto ampliada"
       >
         <Image
+          testID={TEST_IDS.photoPreviewModal.image}
           source={{ uri: photo.uri }}
           style={styles.fullImage}
           resizeMode="contain"

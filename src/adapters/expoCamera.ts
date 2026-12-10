@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { CameraPickerResult, CameraPort } from '../ports/camera';
+import { mapCameraError } from '../services/photoService';
 
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
@@ -26,7 +27,11 @@ function mapPickerResult(
 
 export const expoCamera: CameraPort = {
   async takePhoto(): Promise<CameraPickerResult> {
-    return mapPickerResult(await ImagePicker.launchCameraAsync(PICKER_OPTIONS));
+    try {
+      return mapPickerResult(await ImagePicker.launchCameraAsync(PICKER_OPTIONS));
+    } catch (err) {
+      throw mapCameraError(err);
+    }
   },
 
   async pickFromGallery(): Promise<CameraPickerResult> {

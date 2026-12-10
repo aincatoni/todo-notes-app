@@ -2,6 +2,7 @@ import { createAppError, isAppError } from '../domain/errors';
 import { validateCoordinates } from '../domain/validators';
 import { Clock } from '../ports/clock';
 import { LocationPort, RawCoordinates } from '../ports/location';
+import { DebugLogger } from '../ports/logger';
 import { PermissionOutcome, PermissionResource } from '../ports/permissions';
 import { AppError } from '../types/errors';
 import { GeoLocation } from '../types/task';
@@ -17,6 +18,7 @@ export interface LocationServiceDeps {
   locationPort: LocationPort;
   permissions: LocationPermissions;
   clock: Clock;
+  logger?: DebugLogger;
 }
 
 export interface LocationCaptureResult {
@@ -64,31 +66,48 @@ export function buildMapsUrl(
 export function createLocationService(
   deps: LocationServiceDeps
 ): LocationService {
-  const { locationPort, permissions, clock } = deps;
+  const { locationPort, permissions, clock, logger } = deps;
 
   const captureCurrentLocation = async (): Promise<GeoLocation> => {
+    const startedAt = clock.now();
     const outcome = await permissions.ensure('location');
     if (outcome === 'blocked') {
+      logger?.warn('location', 'Permiso de ubicación bloqueado');
       throw createAppError('PERMISSION_BLOCKED');
     }
     if (outcome === 'denied') {
+      logger?.warn('location', 'Permiso de ubicación denegado');
       throw createAppError('PERMISSION_DENIED');
     }
 
-    const enabled = await locationPort.servicesEnabled();
+    let enabled = false;
+    try {
+      enabled = await locationPort.servicesEnabled();
+    } catch (err) {
+      logger?.warn('location', 'Fallo al verificar servicios de ubicación', {
+        reason: err instanceof Error ? err.message : String(err),
+      });
+      throw createAppError('LOCATION_UNAVAILABLE', err);
+    }
+
     if (!enabled) {
+      logger?.warn('location', 'Servicios de ubicación desactivados');
       throw createAppError('LOCATION_UNAVAILABLE');
     }
 
     const positionPromise: Promise<RawCoordinates> = locationPort
       .getCurrentPosition()
       .catch((err) => {
+        logger?.warn('location', 'Error al obtener posición GPS');
         throw createAppError('LOCATION_UNAVAILABLE', err);
       });
 
     const timeoutPromise: Promise<never> = clock
       .sleep(LOCATION_TIMEOUT_MS)
       .then(() => {
+        logger?.warn('location', 'Timeout al capturar ubicación GPS', {
+          timeoutMs: LOCATION_TIMEOUT_MS,
+        });
         throw createAppError('LOCATION_TIMEOUT');
       });
 
@@ -97,6 +116,12 @@ export function createLocationService(
     if (!validateCoordinates(raw.latitude, raw.longitude)) {
       throw createAppError('LOCATION_UNAVAILABLE');
     }
+
+    const durationMs = Math.max(0, clock.now() - startedAt);
+    logger?.info('location', 'Ubicación capturada', {
+      durationMs,
+      accuracy: raw.accuracy ?? null,
+    });
 
     const accuracy =
       typeof raw.accuracy === 'number' &&
