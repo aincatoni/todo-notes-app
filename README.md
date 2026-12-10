@@ -331,3 +331,4 @@ bun run e2e:ios
 ```
 
 Las evidencias visuales y capturas por fase se encuentran en [`docs/evidencias/u3/`](docs/evidencias/u3/).
+* 🎬 **Video E2E iOS (Appium + WebdriverIO):** [https://youtu.be/MTpeQo-1emA](https://youtu.be/MTpeQo-1emA)
