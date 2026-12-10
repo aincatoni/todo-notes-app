@@ -3,6 +3,7 @@ import {
   DEFAULT_HASH_ITERATIONS,
   constantTimeEqual,
   createSha256PasswordHasher,
+  sha256HexSync,
 } from '../domain/hasher';
 
 function bunSha256Hex(input: string): Promise<string> {
@@ -108,5 +109,48 @@ describe('PasswordHasher (R26, sha256 + salt iterado)', () => {
     expect(constantTimeEqual('abcdef', 'abcdeg')).toBe(false);
     expect(constantTimeEqual('abcdef', 'abcde')).toBe(false);
     expect(constantTimeEqual('', '')).toBe(true);
+  });
+
+  it('sha256HexSync coincide bit a bit con Bun.CryptoHasher en bordes de bloque y UTF-8', async () => {
+    const cases = [
+      '',
+      'abc',
+      'a'.repeat(55),
+      'a'.repeat(56),
+      'a'.repeat(63),
+      'a'.repeat(64),
+      'a'.repeat(65),
+      'a'.repeat(127),
+      'a'.repeat(128),
+      'a'.repeat(500),
+      'ContraseñañÁéÍóÚ🥓💙',
+    ];
+
+    for (const input of cases) {
+      const expected = await bunSha256Hex(input);
+      expect(sha256HexSync(input)).toBe(expected);
+    }
+  });
+
+  it('compatibilidad cruzada de 10.000 iteraciones entre sha256HexSync y sha256Hex asíncrono', async () => {
+    const fixedSalt = new Uint8Array(16).fill(0xab);
+    const fixedRandom = () => Promise.resolve(fixedSalt);
+
+    const syncHasher = createSha256PasswordHasher({
+      sha256HexSync,
+      randomBytes: fixedRandom,
+    });
+    const asyncHasher = createSha256PasswordHasher({
+      sha256Hex: bunSha256Hex,
+      randomBytes: fixedRandom,
+    });
+
+    const syncHash = await syncHasher.hash('ClavePrueba2026!');
+    const asyncHash = await asyncHasher.hash('ClavePrueba2026!');
+
+    expect(syncHash).toBe(asyncHash);
+    expect(await asyncHasher.verify('ClavePrueba2026!', syncHash)).toBe(true);
+    expect(await syncHasher.verify('ClavePrueba2026!', asyncHash)).toBe(true);
+    expect(await syncHasher.verify('OtraClave!', syncHash)).toBe(false);
   });
 });

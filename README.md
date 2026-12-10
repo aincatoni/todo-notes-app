@@ -296,3 +296,38 @@ bun --bun x expo lint
 * 📦 **Entrega anterior (Unidad 1):** preservada íntegramente en el tag Git [`entrega-u1`](../../tree/entrega-u1) y sus capturas originales en [`docs/evidencias/`](docs/evidencias/).
   * Video demostrativo U1 en iPhone: [https://youtube.com/shorts/k3e_sxzy7Bc](https://youtube.com/shorts/k3e_sxzy7Bc)
   * Defensa técnica U1: [https://youtu.be/deRYQaMxEqs](https://youtu.be/deRYQaMxEqs)
+
+---
+
+## 10. UNIDAD 3 — EMULADORES, DEPURACIÓN, SEGURIDAD TDD Y PRUEBAS E2E (APPIUM)
+
+### 10.1. Configuración Multi-Emulador y Scripts de Escenarios
+La aplicación cuenta con Development Builds nativos (`expo-dev-client`) validados en **Android Emulator** (AVDs API 34/35) e **iOS Simulator** (iPhone 15/16), junto con scripts de simulación de escenarios (`scripts/sim-android.sh`, `scripts/sim-ios.sh`):
+* **GPS / Ubicación simulada** (`adb emu geo fix` / `xcrun simctl location`).
+* **Modo avión / Red offline** y restauración de conectividad.
+* **Permisos nativos** (cámara y ubicación: conceder, denegar, revocar).
+* **Rotación de pantalla** (Portrait / Landscape).
+
+### 10.2. Seguridad TDD y Auditoría Estática
+* **Hashing de contraseñas (`PasswordHasher`):** `sha256$<iter>$<saltHex>$<digestHex>` con `expo-crypto` (10 000 iteraciones, salt de 16 bytes) y migración automática desde formato legacy U2.
+* **Protección contra fuerza bruta (`LoginRateLimiter`):** bloqueo de 30 s tras 5 intentos fallidos, aislado por usuario.
+* **Logger seguro (`DebugLogger`):** silencio total en producción (`isDev = false`), redacción recursiva de secretos y tokens `Bearer`.
+* **Anti *path traversal*:** validación estricta de rutas en `photoService` y `taskStorage`.
+* **Resultados de verificación:** `206 pass` en `16` archivos (`97.31 %` líneas, `97.92 %` funciones), `tsc --noEmit` limpio, `expo lint` limpio y `bun run audit:security` con `0` hallazgos en `55` archivos.
+
+### 10.3. Depuración Avanzada y Profiling
+Los hallazgos reales de depuración (RN DevTools / Hermes, Perf Monitor, `adb logcat`, `xcrun simctl log`), causa raíz, fixes TDD y métricas Antes/Después bajo estrés están documentados en [`docs/Debugging_Log.md`](docs/Debugging_Log.md).
+
+### 10.4. Suite E2E Automatizada con Appium 2 + WebdriverIO
+Los 7 specs E2E (`e2e/specs/01-auth-login-security.e2e.ts` .. `07-offline-stability.e2e.ts`) utilizan Page Objects y selectores deterministas (`TEST_IDS` en `src/constants/testIds.ts`):
+
+```bash
+# Levantar servidor Appium 2
+bun run appium:start
+
+# Ejecutar suite E2E completa en Android Emulator e iOS Simulator
+bun run e2e:android
+bun run e2e:ios
+```
+
+Las evidencias visuales y capturas por fase se encuentran en [`docs/evidencias/u3/`](docs/evidencias/u3/).
