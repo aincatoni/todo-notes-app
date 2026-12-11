@@ -14,6 +14,16 @@
 
 ---
 
+### RESUMEN EVOLUTIVO POR UNIDAD (GUÍA DE REVISIÓN)
+
+| Unidad | Enfoque principal | Dónde revisar en este README |
+| :--- | :--- | :--- |
+| **Unidad 1** | CRUD local de tareas, filtros, búsqueda en tiempo real, `AsyncStorage` y tests de regresión. | [Sección 1.1](#11-evolución-desde-la-unidad-1-y-alcance-de-evaluación) · [Sección 9 (Tag `entrega-u1` y video)](#9-demostración-en-video-y-referencia-unidad-1) |
+| **Unidad 2** | Multiusuario offline-first, `expo-secure-store`, cámara/galería (`expo-image-picker`), GPS (`expo-location`), permisos nativos y pruebas en iPhone + OnePlus. | [Secciones 1 a 8](#1-introducción-alcance-confirmado-y-equivalencia-tecnológica) · [Sección 9 (Video U2)](#9-demostración-en-video-y-referencia-unidad-1) |
+| **Unidad 3** | Emuladores Android/iOS, seguridad TDD (`PasswordHasher`, `LoginRateLimiter`, `DebugLogger`, anti path traversal), depuración/profiling y suite E2E automatizada (Appium + WebdriverIO). | [Sección 10 (Unidad 3 completa)](#10-unidad-3--emuladores-depuración-seguridad-tdd-y-pruebas-e2e-appium) |
+
+---
+
 ## 1. INTRODUCCIÓN, ALCANCE CONFIRMADO Y EQUIVALENCIA TECNOLÓGICA
 
 ### 1.1. Evolución desde la Unidad 1 y alcance de evaluación
