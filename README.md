@@ -331,5 +331,10 @@ bun run e2e:ios
 ```
 
 Las evidencias visuales y capturas por fase se encuentran en [`docs/evidencias/u3/`](docs/evidencias/u3/).
+
+| iOS Simulator (Appium + WebdriverIO) | Android Emulator (Appium + WebdriverIO) |
+| :---: | :---: |
+| ![E2E iOS - Tasks CRUD](docs/evidencias/u3/fase-6/ios/03-tasks-crud.png) | ![E2E Android - Tasks CRUD](docs/evidencias/u3/fase-6/android/03-tasks-crud.png) |
+
 * 🎬 **Video E2E iOS (Appium + WebdriverIO):** [https://youtu.be/MTpeQo-1emA](https://youtu.be/MTpeQo-1emA)
 * 🎬 **Video E2E Android (Appium + WebdriverIO):** [https://youtu.be/8McHCWfiyCc](https://youtu.be/8McHCWfiyCc)
