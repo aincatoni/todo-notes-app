@@ -348,3 +348,4 @@ Las evidencias visuales y capturas por fase se encuentran en [`docs/evidencias/u
 
 * 🎬 **Video E2E iOS (Appium + WebdriverIO):** [https://youtu.be/MTpeQo-1emA](https://youtu.be/MTpeQo-1emA)
 * 🎬 **Video E2E Android (Appium + WebdriverIO):** [https://youtu.be/8McHCWfiyCc](https://youtu.be/8McHCWfiyCc)
+* 🎬 **Video Final / Defensa Técnica Unidad 3:** [https://youtu.be/xYqlz46E6z4](https://youtu.be/xYqlz46E6z4)
