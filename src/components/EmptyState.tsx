@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TaskFilter } from '../types/task';
@@ -35,12 +36,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   }
 
   return (
-    <View style={styles.container}>
+    <View testID={TEST_IDS.emptyState.container} collapsable={false} style={styles.container}>
       <View style={styles.iconCircle}>
         <Ionicons name={iconName} size={44} color="#60A5FA" />
       </View>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+      <Text testID={TEST_IDS.emptyState.title} style={styles.title}>
+        {title}
+      </Text>
+      <Text testID={TEST_IDS.emptyState.subtitle} style={styles.subtitle}>
+        {subtitle}
+      </Text>
 
       {hasSearchQuery ? (
         <Pressable

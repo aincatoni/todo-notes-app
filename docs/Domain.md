@@ -1,156 +1,121 @@
-# todo-notes-app v2 — Dominio
+# todo-notes-app v3 — Dominio, Seguridad y Contrato de Pruebas
 
-> Lenguaje común, entidades, reglas de negocio, casos de uso, validaciones y persistencia local. Alcance actualizado a **APIs internas del dispositivo** (sin servicios web externos).
+> Lenguaje común, entidades actualizadas, invariantes de seguridad, validaciones y matriz de pruebas automatizadas (TDD + E2E Appium). Hereda el modelo de Unidad 2 (100 % offline-first en el dispositivo).
 
 ## 1. Lenguaje común
 
+Se mantienen los términos base de la Unidad 2 (`Usuario`, `Cuenta local`, `Sesión`, `Tarea`, `Foto adjunta`, `Ubicación`) y se incorporan los siguientes conceptos de seguridad, depuración y automatización:
+
 | Término | Significado |
 |---|---|
-| **Usuario** | Persona con cuenta local registrada o pre-sembrada en el dispositivo. Dueña exclusiva de sus tareas y fotos. |
-| **Cuenta local** | Credencial almacenada localmente en el teléfono para habilitar registro e inicio de sesión multiusuario offline (`users_v1`). |
-| **Sesión** | Sesión activa del usuario autenticada en el dispositivo y protegida en `expo-secure-store` (`session_v1`). Persiste entre aperturas de la app. |
-| **Tarea** | Elemento de la lista (Unidad 1) extendido con `userId`, `photo` y `location`. |
-| **Foto adjunta** | Imagen tomada con la cámara o seleccionada desde galería y copiada al directorio privado de la app (`expo-file-system`). |
-| **Ubicación** | Coordenadas GPS (`latitude`, `longitude`, `accuracy`, `capturedAt`) capturadas únicamente **al crear** la tarea. |
+| **Hash de contraseña (`passwordHash`)** | Derivación criptográfica unidireccional (`sha256$<iteraciones>$<saltHex>$<digestHex>`) generada mediante `expo-crypto` con *salt* aleatorio por cuenta. Reemplaza el almacenamiento de contraseñas en texto plano. |
+| **Salt** | Cadena aleatoria única de 16 bytes (32 caracteres hex) generada por usuario para impedir ataques con tablas arcoíris (*rainbow tables*) o hashes idénticos entre cuentas con la misma clave. |
+| **Rate Limiter de login** | Mecanismo en memoria que contabiliza fallos consecutivos por nombre de usuario normalizado y bloquea temporalmente nuevos intentos ante fuerza bruta (`AUTH_RATE_LIMITED`). |
+| **Evento de depuración (`DebugEvent`)** | Registro estructurado emitido exclusivamente en entorno de desarrollo (`__DEV__`) por `DebugLogger` tras redactar recursivamente credenciales y tokens. |
+| **Auditoría de seguridad** | Verificación automatizada (pruebas `security.test.ts` + análisis estático `audit:security`) que comprueba ausencia de secretos hardcodeados, HTTP inseguro, filtración en logs y *path traversal*. |
+| **Escenario de emulación** | Estado controlado en Android Emulator o iOS Simulator (coordenadas GPS inyectadas, modo avión, permisos reseteados, rotación o volumen alto de datos) para probar la app de forma reproducible. |
+| **Identificador de prueba (`testID`)** | Atributo estable e independiente del idioma/estilo asignado desde `src/constants/testIds.ts` para localizar componentes en Appium (`resource-id` en Android / `accessibilityIdentifier` en iOS). |
 
-## 2. Modelo de dominio
+## 2. Modelo de dominio actualizado
 
 ```mermaid
 erDiagram
   USER ||--o| SESSION : mantiene
   LOCAL_ACCOUNT ||--|| USER : autentica
+  USER ||--o| LOGIN_ATTEMPT_STATE : limita
   USER ||--o{ TASK : posee
   TASK ||--o| PHOTO : adjunta
   TASK ||--o| GEO_LOCATION : registra
 ```
 
-### 2.1 Entidades y objetos de valor
+### 2.1 Cambios y nuevas entidades respecto a Unidad 2
 
-#### User
+#### `LocalAccount` v3 (almacenamiento local `users_v1`)
 | Campo | Tipo | Nota |
 |---|---|---|
-| `id` | string | identificador único estable del usuario |
-| `username` | string | único (case-insensitive), 3–30 caracteres (admite correo) |
-| `displayName` | string | opcional |
+| `id` | `string` | Identificador único estable de la cuenta |
+| `username` | `string` | Único (*case-insensitive*), 3–30 caracteres |
+| `passwordHash` | `string` | Formato `sha256$<iteraciones>$<saltHex>$<digestHex>` (**nunca** texto plano) |
+| `password` *(legacy)* | `string?` | Campo obsoleto de U2; solo tolerado durante lectura única para migrar cuentas existentes a `passwordHash` |
+| `displayName` | `string?` | Nombre visible opcional |
+| `createdAt` | `number` | Epoch ms |
 
-#### LocalAccount (almacenamiento local `users_v1`)
+#### `LoginAttemptState` (estado en memoria del `LoginRateLimiter`)
 | Campo | Tipo | Nota |
 |---|---|---|
-| `id` | string | id único asignado al registrar o cuenta semilla |
-| `username` | string | nombre de usuario o correo |
-| `password` | string | ≥ 6 caracteres (solo para validación local sin backend) |
-| `displayName` | string | opcional |
-| `createdAt` | number | epoch ms |
+| `usernameKey` | `string` | `username.trim().toLowerCase()` |
+| `failedAttempts` | `number` | Contador consecutivo de fallos (`0..5`) |
+| `lockedUntil` | `number \| null` | Epoch ms hasta el cual se rechaza el intento (`null` si no está bloqueado) |
 
-#### Session (`expo-secure-store` bajo `session_v1`)
+#### `DebugEvent` (`src/ports/logger.ts`)
 | Campo | Tipo | Nota |
 |---|---|---|
-| `userId` | string | dueño de la sesión activa |
-| `username` | string? | para mostrar `@username` inmediato al reabrir offline |
-| `accessToken` | string | **solo en SecureStore** |
-| `refreshToken` | string? | **solo en SecureStore** |
-| `expiresAt` | number | epoch ms |
+| `timestamp` | `number` | Epoch ms proveniente de `Clock` |
+| `category` | `'auth' \| 'tasks' \| 'permissions' \| 'media' \| 'location' \| 'perf'` | Subsistemas trazables |
+| `level` | `'debug' \| 'info' \| 'warn' \| 'error'` | Severidad del evento |
+| `message` | `string` | Descripción breve sin secretos |
+| `meta` | `Record<string, unknown>?` | Metadatos sanitizados (claves sensibles reemplazadas por `[REDACTED]`) |
 
-#### Task (extiende `src/types/task.ts` de la Unidad 1)
-| Campo | Tipo | Nota |
-|---|---|---|
-| `id` | string | UUID/id local estable (clave de lista) |
-| `userId` | string | dueño; filtra toda lectura/escritura |
-| `title` | string | 1–80 caracteres tras `trim`, requerido |
-| `description` | string | 0–500 caracteres |
-| `completed` | boolean | estado pendiente / completada |
-| `createdAt` / `updatedAt` | number | epoch ms |
-| `photo` | `Photo \| null` | foto privada local |
-| `location` | `GeoLocation \| null` | **inmutable** tras crear |
-| `weather` | `WeatherSnapshot \| null` | reservado en modelo (`null`) |
-| `remoteId` | `number \| null` | reservado en modelo (`null`) |
-| `syncStatus` | `'pending' \| 'synced' \| 'error'` | estado interno del modelo (`'pending'`) |
-| `source` | `'local' \| 'imported'` | origen (`'local'`) |
-| `deletedAt` | `number \| null` | `null` en tareas activas |
-
-#### Photo (objeto de valor)
-`{ uri: string (file:// en directorio privado), width: number, height: number, takenWith: 'camera' | 'gallery' }`
-
-#### GeoLocation (objeto de valor)
-`{ latitude: number, longitude: number, accuracy: number | null, capturedAt: number }`  
-Rangos válidos: latitud `−90..90`, longitud `−180..180`, ambos finitos.
-
-### 2.2 Valores derivados
-- `stats`: `{ total, completed, pending }` (heredado de U1).
+#### `AppErrorCode` (14 códigos tipados)
+Se conservan los 13 códigos de la Unidad 2 (`PERMISSION_DENIED`, `PERMISSION_BLOCKED`, `CAMERA_UNAVAILABLE`, `CAPTURE_CANCELLED`, `LOCATION_UNAVAILABLE`, `LOCATION_TIMEOUT`, `NETWORK_OFFLINE`, `NETWORK_TIMEOUT`, `AUTH_INVALID_CREDENTIALS`, `AUTH_EXPIRED`, `API_VALIDATION`, `API_SERVER`, `API_BAD_RESPONSE`) y se añade:
+- **`AUTH_RATE_LIMITED`**: `{ action: 'inform', message: 'Demasiados intentos fallidos. Espera unos segundos antes de volver a intentarlo.' }`
 
 ## 3. Reglas de negocio e invariantes
 
-**Sesión, registro y multiusuario**
-- **R1.** Sin sesión válida no se accede a las tareas; solo se muestra la pantalla de *Iniciar sesión* / *Crear cuenta*.
-- **R2.** Toda lectura y escritura de tareas y fotos filtra por `userId` (`tasks_v2:<userId>`, `photos/<userId>/...`). Cerrar sesión (`logout`) **no borra** tareas ni cuentas locales, pero sí elimina `session_v1` de `SecureStore`.
-- **R3.** Los tokens/credenciales de sesión activa se guardan únicamente en `expo-secure-store` (`session_v1`); jamás en logs (`console.*`) ni en `AsyncStorage`.
-- **R4.** Con sesión previa guardada en `SecureStore`, la app entra offline tras reiniciar incluso en modo avión o con `expiresAt` vencido.
-- **R4b (Registro local — `CU-01b`).** Un usuario puede registrar una cuenta nueva en el dispositivo ingresando usuario (`validateUsername`), contraseña (`validatePassword`), confirmación coincidente y nombre visible opcional. Se rechaza cualquier usuario duplicado comparando en minúsculas (*case-insensitive*, incluidas las cuentas semilla `emilys` y `michaelw`), iniciando sesión automáticamente al crear la cuenta.
+Las reglas **`R1`–`R10`** (sesión, aislamiento multiusuario, tareas, foto y GPS) y **`R22`–`R25`** (permisos incrementales y ubicación únicamente `whenInUse`) de la Unidad 2 **se mantienen íntegramente vigentes**. Se añaden las siguientes reglas para Unidad 3:
 
-**Tareas, cámara y GPS**
-- **R5.** `title` es obligatorio tras `trim` (1–80 caracteres); `description` es opcional (≤ 500 caracteres).
-- **R6.** La ubicación se captura **solo al crear** la tarea (en segundo plano no bloqueante o mediante «Verificar GPS» antes de guardar). Editar no modifica ni elimina la ubicación original.
-- **R7.** Foto: máximo una por tarea; al reemplazar o eliminar la foto o la tarea completa se elimina el archivo físico del directorio privado (`expo-file-system`).
-- **R8.** Si la ubicación no está disponible (permiso denegado/bloqueado, GPS apagado o *timeout* de 10 s), la tarea **se crea igual** con `location = null` sin interrumpir al usuario.
-- **R9.** Si el permiso de cámara está denegado o la cámara no está disponible, se ofrece «Elegir de galería» como alternativa; si ambos fallan, la tarea se crea sin foto.
-- **R10.** La eliminación de tarea en el dispositivo borra físicamente la tarea de la lista y su fotografía asociada en disco.
+- **R26 (Hashing obligatorio con salt y migración segura):** Toda contraseña almacenada en `users_v1` (cuentas nuevas y semillas `emilys` / `michaelw`) debe persistirse como `passwordHash` con *salt* aleatorio único y estiramiento iterado (mínimo `10.000` iteraciones SHA-256 mediante `PasswordHasher`). Si se detecta una cuenta *legacy* con `password` en texto plano de U2, al leer o autenticar exitosamente se migra automáticamente a `passwordHash` y se elimina el campo `password`.
+- **R27 (Longitud acotada de contraseña):** La contraseña debe tener entre **6 y 100 caracteres** (previene claves triviales y abuso de CPU durante el proceso de hashing iterado).
+- **R28 (Protección contra fuerza bruta en autenticación):** Al alcanzar **5 intentos fallidos consecutivos** para un mismo `username` (*case-insensitive*), `authService.login` bloquea nuevos intentos para ese usuario durante **30.000 ms (30 s)** lanzando `AUTH_RATE_LIMITED` antes de evaluar credenciales. Un inicio de sesión exitoso o el vencimiento de la ventana reinicia el contador.
+- **R29 (Protección contra *path traversal* y aislamiento estricto):** Todo `userId` y nombre de archivo usado para persistencia de fotos (`photoService` / `fileSystemPhotos`) se valida contra segmentos peligrosos (`..`, `/`, `\`, `%2e`, bytes nulos). Ninguna operación puede leer ni borrar fuera de `tasks_v2:<userId>` ni `Paths.document/photos/<userId>/`.
+- **R30 (Depuración segura sin filtración de secretos):** `DebugLogger` solo emite eventos cuando `__DEV__ === true` (no-op en producción) y redacta de forma recursiva cualquier propiedad cuyo nombre coincida con `password`, `passwordHash`, `accessToken`, `refreshToken`, `authorization`, `token` o `secret`.
+- **R31 (Testabilidad determinista cross-platform):** Todo elemento interactivo relevante en `LoginScreen`, `App`, `Header`, `TaskFilterBar`, `TaskItem`, `TaskModal`, `PhotoPicker`, `PhotoPreviewModal`, `LocationBadge`, `PermissionRationale` y `EmptyState` debe exponer un `testID` único definido en `src/constants/testIds.ts`, manteniendo su `accessibilityLabel` en español.
 
-**Permisos nativos**
-- **R22.** Se solicitan **incrementalmente** justo cuando el usuario interactúa con la función: cámara al pulsar «Tomar foto», galería al pulsar «Elegir de galería», ubicación al pulsar «Verificar GPS» o al guardar una tarea nueva.
-- **R23.** Antes del diálogo nativo del SO se presenta una explicación propia en español (*rationale*: «por qué necesitamos este permiso»); si el usuario pulsa «Ahora no», no se invoca el diálogo del sistema.
-- **R24.** Estado `denied` con `canAskAgain = false` (o doble denegación en Android Expo Go) → transición a `blocked` con aviso claro y botón «Abrir ajustes» (`Linking.openSettings()`). Al regresar a la app (`AppState` active), se re-sincroniza el estado real desde el sistema operativo.
-- **R25.** El permiso de ubicación se solicita **únicamente en primer plano** (`whenInUse`); está prohibido pedir ubicación en segundo plano.
+## 4. Matriz de pruebas automatizadas
 
-*(Nota: las reglas R11–R21 de sincronización REST, importación desde API externa y clima Open-Meteo quedan fuera del alcance tras la indicación del docente de evaluar exclusivamente APIs internas del dispositivo).*
+### 4.1 Suite E2E en Emuladores (Appium 2 + WebdriverIO)
 
-## 4. Permisos del sistema
-
-| Recurso | Cuándo | Android | iOS (`Info.plist`) |
+| ID | Spec (`e2e/specs/`) | Flujo cubierto | Aserciones clave |
 |---|---|---|---|
-| Cámara | Al pulsar «Tomar foto» | `CAMERA` | `NSCameraUsageDescription` |
-| Galería | Al pulsar «Elegir de galería» | Selector del sistema / `READ_MEDIA_IMAGES` | `NSPhotoLibraryUsageDescription` |
-| Ubicación | Al verificar GPS o crear tarea | `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` | `NSLocationWhenInUseUsageDescription` |
+| `E2E-01` | `01-auth-login-security.e2e.ts` | Login válido, error de credenciales y bloqueo por fuerza bruta | Muestra error ante clave errónea, bloquea al 6.º intento tras 5 fallos (`AUTH_RATE_LIMITED`) y permite entrar con cuenta válida |
+| `E2E-02` | `02-register-multiuser.e2e.ts` | Registro de cuenta local + aislamiento entre usuarios | Usuario A crea tarea; cierra sesión; Usuario B inicia sesión y **no** ve tareas de Usuario A; Usuario A regresa y conserva su tarea |
+| `E2E-03` | `03-tasks-crud.e2e.ts` | Crear, completar, editar y eliminar tarea | Actualiza contadores en header, cambia estado completada, edita título/descripción y elimina con confirmación |
+| `E2E-04` | `04-filter-search.e2e.ts` | Filtros (`Todas`/`Pendientes`/`Completadas`) y búsqueda | Lista filtrada coincide con estado y texto buscado; botón limpiar filtro restaura estado |
+| `E2E-05` | `05-gps-location.e2e.ts` | Simulación de coordenadas GPS en emulador | Coordenadas inyectadas (`adb emu geo fix` / `simctl location set`) aparecen en tarjeta y permanecen inmutables al editar título |
+| `E2E-06` | `06-camera-permissions.e2e.ts` | Permisos incrementales y fallback multimedia | Muestra *rationale* antes del diálogo nativo; ante denegación ofrece alternativa de galería o redirige a Ajustes si está bloqueado |
+| `E2E-07` | `07-offline-stability.e2e.ts` | Modo avión, reinicio de app y estrés (50+ tareas) | Sesión persiste en `SecureStore` sin red; creación/scroll de lista cargada no provoca cierres ni errores fatales |
 
-Todos los textos de permiso están configurados en español dentro de `app.json`.
+### 4.2 Suite de Seguridad y Auditoría TDD (`src/__tests__/security.test.ts` + `scripts/security-audit.ts`)
 
-## 5. Casos de uso
-
-| ID | Caso | Flujo principal | Alternativos / Errores |
+| ID | Prueba | Regla verificada | Qué comprueba |
 |---|---|---|---|
-| `CU-01` | Iniciar sesión | Usuario/clave válidos → guarda sesión en `SecureStore` → entra a sus tareas | Credenciales inválidas, usuario/clave fuera de formato, cuentas rápidas `emilys` / `michaelw` |
-| `CU-01b` | Crear cuenta local | Selector «Crear cuenta» → valida usuario, nombre opcional y contraseñas → guarda cuenta en `users_v1` e inicia sesión | Usuario ya existe, contraseñas no coinciden, formato inválido |
-| `CU-02` | Cerrar sesión | Pulsa «Salir» → elimina tokens de `SecureStore` → vuelve a `LoginScreen` | Conserva tareas, fotos y cuentas locales del usuario |
-| `CU-03` | Listar, buscar y filtrar | Muestra tareas del usuario activo; filtra (todas/pendientes/completadas) y busca en vivo | Estado vacío contextual |
-| `CU-04` | Crear tarea | Título/desc. → foto opcional → guarda al instante → captura GPS en 2.º plano | Sin GPS o permiso denegado (`R8`), sin foto (`R9`) |
-| `CU-05` | Adjuntar/cambiar foto | Cámara o galería → rationale → copia a directorio privado de usuario | Cancelado, denegado (galería alternativa), bloqueado → Ajustes |
-| `CU-06` | Editar tarea | Modifica título/descripción/foto manteniendo ubicación original intacta (`R6`) | Validación título vacío |
-| `CU-07` | Completar tarea | Alterna estado `completed` con recálculo inmediato de métricas | — |
-| `CU-08` | Eliminar tarea | Diálogo de confirmación `Alert.alert` → elimina tarea y archivo de foto (`R7`) | Cancelar diálogo |
-| `CU-11` | Ver detalle multimedia | Amplía foto en pantalla completa; muestra coordenadas + `±m` + «Abrir en mapa» | Aviso «baja precisión» si `accuracy > 100 m` |
+| `SEC-01` | Sin contraseñas en texto plano | `R26` | `users_v1` tras registrar o sembrar cuentas nunca contiene `password` plano ni la clave ingresada en `JSON.stringify(accounts)` |
+| `SEC-02` | Hash + salt único y verificación | `R26` | Dos cuentas con la misma contraseña producen `passwordHash` distintos; migración U2→U3 elimina `password` legacy |
+| `SEC-03` | Protección contra fuerza bruta | `R28` | 5 fallos consecutivos bloquean el usuario por 30 s (`AUTH_RATE_LIMITED`) usando `FakeClock`; otro usuario no queda bloqueado |
+| `SEC-04` | Aislamiento multiusuario (anti-IDOR) | `R2`, `R29` | Usuario B no lee, edita ni elimina tareas ni fotos de Usuario A |
+| `SEC-05` | Anti *path traversal* en fotos y `userId` | `R29` | Rechaza `../`, `..\`, `/` y nombres vacíos en `photoService` / `validateSafeSegment` |
+| `SEC-06` | Validación estricta y límites de entrada | `R5`, `R27` | Rechaza contraseñas `> 100` chars, títulos `> 80`, descripciones `> 500`, coordenadas `NaN`/`Infinity` o fuera de rango |
+| `SEC-07` | Cero filtración de secretos en logs/almacén | `R3`, `R30` | `DebugLogger`, `httpClient` y `AsyncStorage` jamás exponen tokens ni contraseñas en texto claro |
+| `SEC-08` | Auditoría estática de código y configuración | Transversal | `scripts/security-audit.ts` verifica 0 `console.log` en `src/` (salvo adaptador `devLogger`), 0 `http://` productivos, 0 secretos hardcodeados y sin permisos de ubicación en segundo plano en `app.json` |
 
-## 6. Validaciones
+## 5. Validaciones actualizadas
 
-| Campo | Regla | Mensaje |
+| Campo | Regla | Mensaje / Comportamiento |
 |---|---|---|
 | Título | 1–80 caracteres tras `trim` | `"Ingresa un título (máx. 80 caracteres)"` |
-| Descripción | ≤ 500 caracteres | `"Máximo 500 caracteres"` |
+| Descripción | <= 500 caracteres | `"Máximo 500 caracteres"` |
 | Usuario | 3–30 caracteres, `[a-zA-Z0-9._@-]` | `"Usuario inválido"` |
-| Contraseña | ≥ 6 caracteres | `"Mínimo 6 caracteres"` |
+| Contraseña | **6–100 caracteres** | `< 6`: `"Mínimo 6 caracteres"` / `> 100`: `"Máximo 100 caracteres"` |
 | Confirmar contraseña | Igual a contraseña al crear cuenta | `"Las contraseñas no coinciden"` |
-| Latitud / longitud | `-90..90` / `-180..180` y finitos | (interno) descarta lectura |
+| Segmento de ruta (`userId` / archivo) | Sin `..`, `/`, `\`, ni caracteres de control | Lanza `API_VALIDATION` / rechaza operación |
+| Coordenadas | Latitud `-90..90`, longitud `-180..180`, finitos | Descarta lectura inválida |
 
-## 7. Errores de dominio (`src/types/errors.ts` y `src/domain/errors.ts`)
+## 6. Persistencia local actualizada
 
-13 códigos tipados en `AppErrorCode`: `PERMISSION_DENIED`, `PERMISSION_BLOCKED`, `CAMERA_UNAVAILABLE`, `CAPTURE_CANCELLED`, `LOCATION_UNAVAILABLE`, `LOCATION_TIMEOUT`, `NETWORK_OFFLINE`, `NETWORK_TIMEOUT`, `AUTH_INVALID_CREDENTIALS`, `AUTH_EXPIRED`, `API_VALIDATION`, `API_SERVER`, `API_BAD_RESPONSE`, todos con mensaje en español claro y acción tipada (`retry | relogin | open_settings | ignore | inform`).
-
-## 8. Persistencia local (claves en dispositivo)
-
-| Clave / ruta | Contenido | Almacén |
-|---|---|---|
-| `tasks_v2:<userId>` | `Task[]` propias del usuario | `AsyncStorage` |
-| `users_v1` | `LocalAccount[]` (semillas + cuentas creadas) | `AsyncStorage` |
-| `lastUser_v1` | `{ id, username, displayName? }` (sin secretos) | `AsyncStorage` |
-| `session_v1` | `{ user, session }` (tokens de sesión) | **`expo-secure-store`** (Keychain / Keystore) |
-| `Paths.document/photos/<userId>/<taskId>-<ts>.jpg` | Fotografías privadas del usuario | `expo-file-system` |
-
-**Migración v1 → v2:** al primer usuario que carga tareas, si existe la clave heredada de Unidad 1 (`@ipss_todo_app:tasks_v1`) y no fue migrada aún, se migran sus tareas reales excluyendo las semillas `seed-*`.
+| Clave / ruta | Contenido | Almacén | Cambio en v3 |
+|---|---|---|---|
+| `users_v1` | `LocalAccount[]` con `passwordHash` | `AsyncStorage` | Migra cuentas semilla y *legacy* de texto plano a `passwordHash` con salt |
+| `tasks_v2:<userId>` | `Task[]` propias del usuario | `AsyncStorage` | Sin cambios estructurales (100 % compatible con v2) |
+| `lastUser_v1` | `{ id, username, displayName? }` | `AsyncStorage` | Sin cambios (sin secretos) |
+| `session_v1` | `{ user, session }` | **`expo-secure-store`** | Keychain / Keystore cifrado por el SO |
+| `Paths.document/photos/<userId>/<taskId>-<ts>.jpg` | Fotos privadas del usuario | `expo-file-system` | Validación estricta anti *path traversal* sobre `userId` y nombre |

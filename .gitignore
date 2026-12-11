@@ -40,3 +40,5 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+docs/evidencias/u3/fase-6/ios/test_e2e.mp4
+docs/evidencias/u3/fase-6/android/test_e2e_android.mp4

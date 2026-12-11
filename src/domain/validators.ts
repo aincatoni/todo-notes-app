@@ -1,4 +1,5 @@
 import { RemoteTodoDto } from '../ports/api';
+import { createAppError } from './errors';
 
 export type ValidationResult<T> =
   | { valid: true; value: T }
@@ -7,7 +8,9 @@ export type ValidationResult<T> =
 const TITLE_MAX_LENGTH = 80;
 const DESCRIPTION_MAX_LENGTH = 500;
 const PASSWORD_MIN_LENGTH = 6;
+const PASSWORD_MAX_LENGTH = 100;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._@-]{3,30}$/;
+const SAFE_SEGMENT_PATTERN = /^[a-zA-Z0-9._@-]{1,100}$/;
 
 export function validateTitle(title: string): ValidationResult<string> {
   const trimmed = title.trim();
@@ -43,6 +46,9 @@ export function validateUsername(username: string): ValidationResult<string> {
 export function validatePassword(password: string): ValidationResult<string> {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return { valid: false, error: 'Mínimo 6 caracteres' };
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return { valid: false, error: 'Máximo 100 caracteres' };
   }
   return { valid: true, value: password };
 }
@@ -103,4 +109,32 @@ export function validateRemoteTodo(
   }
 
   return { valid: true, value: dto };
+}
+
+/** Validates a single filesystem or storage key segment against path traversal and control characters. */
+export function validateSafeSegment(segment: string): ValidationResult<string> {
+  if (
+    typeof segment !== 'string' ||
+    segment.length === 0 ||
+    segment === '.' ||
+    segment === '..' ||
+    segment.includes('..') ||
+    segment.includes('/') ||
+    segment.includes('\\') ||
+    segment.includes('%') ||
+    segment.includes('\0') ||
+    !SAFE_SEGMENT_PATTERN.test(segment)
+  ) {
+    return { valid: false, error: 'Segmento de ruta inválido' };
+  }
+  return { valid: true, value: segment };
+}
+
+/** Asserts that a path or storage segment is safe, throwing `API_VALIDATION` otherwise. */
+export function assertSafeSegment(segment: string): string {
+  const result = validateSafeSegment(segment);
+  if (!result.valid) {
+    throw createAppError('API_VALIDATION');
+  }
+  return result.value;
 }

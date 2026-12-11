@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { TEST_IDS } from '../constants/testIds';
 import { Ionicons } from '@expo/vector-icons';
 
 interface HeaderProps {
@@ -18,7 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCreateModal,
 }) => {
   return (
-    <View style={styles.container}>
+    <View testID={TEST_IDS.header.container} collapsable={false} style={styles.container}>
       {Boolean(username) && (
         <View style={styles.userBar}>
           <View style={styles.userBadge}>
@@ -27,7 +28,11 @@ export const Header: React.FC<HeaderProps> = ({
               size={16}
               color="#1E40AF"
             />
-            <Text style={styles.userBadgeText} numberOfLines={1}>
+            <Text
+              testID={TEST_IDS.header.userBadge}
+              style={styles.userBadgeText}
+              numberOfLines={1}
+            >
               {username}
             </Text>
           </View>
@@ -40,6 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
                 pressed && styles.logoutButtonPressed,
               ]}
               accessibilityRole="button"
+              testID={TEST_IDS.header.logoutButton}
               accessibilityLabel="Cerrar sesión"
             >
               <Ionicons name="log-out-outline" size={16} color="#DC2626" />
@@ -52,7 +58,9 @@ export const Header: React.FC<HeaderProps> = ({
       <View style={styles.mainRow}>
         <View style={styles.textContainer}>
           <Text style={styles.badgeText}>EVA2 • IPSS 2026</Text>
-          <Text style={styles.title}>Mis Notas y Tareas</Text>
+          <Text testID={TEST_IDS.header.title} style={styles.title}>
+            Mis Notas y Tareas
+          </Text>
           <Text style={styles.subtitle}>
             {pendingCount === 0
               ? '¡Todo al día! No tienes tareas pendientes'
@@ -69,6 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
             pressed && styles.createButtonPressed,
           ]}
           accessibilityRole="button"
+          testID={TEST_IDS.app.fabAddTask}
           accessibilityLabel="Agregar nueva tarea"
         >
           <Ionicons name="add" size={22} color="#FFFFFF" />

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'bun:test';
 import { FakeClock } from './fakes/FakeClock';
 import { FakeKeyValueStore } from './fakes/FakeKeyValueStore';
 import { FakeNetwork } from './fakes/FakeNetwork';
+import { FakePasswordHasher } from './fakes/FakePasswordHasher';
 import { createFakeFetch, FakeFetchController } from './fakes/fakeFetch';
 import { createHttpClient } from '../adapters/http';
 import { createAuthApi, createLocalAuthApi } from '../api/authApi';
@@ -217,12 +218,13 @@ describe('authApi sobre HttpClient (Fase 5)', () => {
     expect(fakeFetch.calls).toHaveLength(0);
   });
 
-  it('createLocalAuthApi autentica, refresca y valida me() 100 % en el dispositivo contra users_v1', async () => {
+  it('createLocalAuthApi autentica con passwordHash, refresca y valida me() 100 % en el dispositivo contra users_v1', async () => {
     const kv = new FakeKeyValueStore();
-    const storage = createTaskStorage(kv);
-    const localApi = createLocalAuthApi({ taskStorage: storage, clock });
+    const hasher = new FakePasswordHasher();
+    const storage = createTaskStorage(kv, hasher);
+    const localApi = createLocalAuthApi({ taskStorage: storage, clock, hasher });
 
-    const loginRes = await localApi.login('emilys', 'emilyspass');
+    const loginRes = await localApi.login('Emilys', 'emilyspass');
     expect(loginRes.user.username).toBe('emilys');
 
     const meRes = await localApi.me(loginRes.session.accessToken);

@@ -1,84 +1,100 @@
-# todo-notes-app v2 — Brief
+# todo-notes-app v3 — Brief
 
-> Qué se construye, para quién y qué debe hacer. Dominio en `Domain.md`, tecnología en `Stack.md`, ejecución y estado de avance en `Plan.md`.
+> Qué se construye, para quién y qué debe hacer en la Evaluación 3. Dominio, reglas de seguridad y matriz de pruebas en `Domain.md`, tecnología y emuladores en `Stack.md`, ejecución por fases con TDD en `Plan.md`.
 
 > [!IMPORTANT]
-> **Actualización de alcance comunicada por el docente (19–20 nov 2026):**
-> - **Solo se evalúa la conexión con APIs internas del dispositivo** (cámara, galería, sistema de archivos privado, GPS/mapas, permisos nativos, almacenamiento local `AsyncStorage` y almacenamiento seguro `expo-secure-store`), **no la conexión con APIs externas (servicios web)**.
-> - Toda la aplicación funciona **100 % dentro del dispositivo** (incluso sin conexión a internet), incluyendo el **registro e inicio de sesión de cuentas locales** y el aislamiento de tareas y fotos por usuario.
-> - El **mismo repositorio** (`todo-notes-app`) y el **mismo `README.md` con pantallazos reales de iPhone y Android** sirven como informe de entrega.
+> **Actualización de alcance comunicada por el docente (clase sincrónica Unidad 3):**
+> - Se mantiene la continuidad sobre el mismo proyecto **`todo-notes-app`** (Expo SDK 58 + React Native 0.88 + TypeScript + `bun test`), consolidado ahora en la raíz de `DESARROLLO DE APLICACIONES MÓVILES`.
+> - El foco de la rúbrica de la Unidad 3 está en **configuración de emuladores multiplataforma (30 pts)**, **depuración y rendimiento (40 pts)** y **pruebas automatizadas en emuladores con Appium (30 pts)**, complementado con **pruebas unitarias y de seguridad**.
+> - La conexión con **APIs externas / servicios web** es explícitamente **opcional** (descartada del alcance para esta entrega) a fin de priorizar la estabilidad offline-first, la seguridad local y la automatización E2E en Android e iOS.
 
 ## 1. Contexto académico
 
 | Campo | Valor |
 |---|---|
-| Asignatura | Desarrollo de Aplicaciones Móviles |
-| Evaluación | Sumativa Unidad 2 — *"Los recursos son muchos"* (20 % de la nota final, 100 pts, exigencia 60 % = nota 4,0) |
+| Asignatura | Desarrollo de Aplicaciones Móviles (`IF204`) |
+| Evaluación | Sumativa Unidad 3 — *"Es momento de explorar el mundo"* (30 % de la nota final, 100 pts, exigencia 60 % = nota 4,0) |
 | Docente | Boris Marcelo Belmar Muñoz |
 | Equipo | Pía Alarcón, Ain Cortés |
-| Resultado de aprendizaje | Construir aplicaciones móviles que utilicen periféricos y APIs internas del dispositivo (cámara, galería, GPS, almacenamiento seguro y almacenamiento local), gestionando permisos y pruebas automatizadas |
-| Base | Proyecto de la Unidad 1: `todo-notes-app` (Expo SDK 58 + React Native 0.88 + TypeScript + AsyncStorage + `bun test`) |
+| Resultado de aprendizaje | Utilizar emuladores para probar y depurar aplicaciones móviles durante el proceso de desarrollo (configuración multiplataforma, depuración avanzada/rendimiento y pruebas automatizadas E2E) |
+| Base | Proyecto unificado `todo-notes-app` (tag `entrega-u2`, Expo SDK 58 + React Native 0.88 + TypeScript + `bun test` con 155 pruebas unitarias/integración base) |
 
-**Desviación autorizada:** el enunciado original nombra Ionic/Capacitor, pero el docente autorizó trabajar con **React Native + Expo SDK 58**. Equivalencias documentadas en el informe:
-- `@capacitor/camera` → `expo-image-picker`
-- `@capacitor/geolocation` → `expo-location`
-- Capacitor `Preferences` / `Filesystem` → `@react-native-async-storage/async-storage` + `expo-file-system` + `expo-secure-store` (Keychain/Keystore)
+**Desviación autorizada y equivalencias tecnológicas:** el enunciado original menciona Ionic/Capacitor, Jest y Chrome DevTools, pero el docente autorizó mantener **React Native + Expo SDK 58** con sus herramientas equivalentes para Development Build nativo:
+- Ionic/Capacitor Emulators (`ionic cap run`) → **Development Builds nativos** (`expo run:android` / `expo run:ios`) en **Android Studio Emulator (AVD)** y **Xcode iOS Simulator**
+- Chrome DevTools / inspección híbrida → **React Native DevTools / Hermes Inspector**, **Perf Monitor**, `adb logcat` y `xcrun simctl spawn booted log stream`
+- Jest → **`bun test --coverage`** (suite TDD unitaria, integración y seguridad sobre Puertos y Adaptadores)
+- Appium → **Appium 2** (`UiAutomator2` + `XCUITest`) orquestado con **WebdriverIO v9**
 
 ## 2. Resumen
 
-La To-Do List de la Unidad 1 (CRUD local de tareas) evoluciona a una aplicación móvil **multiusuario, offline-first y orientada a APIs internas del dispositivo**: incorpora **autenticación y registro local de cuentas** (con sesión persistente en `expo-secure-store`), **cámara y galería** con guardado de imágenes en directorio privado (`expo-file-system`), **GPS** al crear la tarea con medición de precisión y apertura en Mapas del sistema (`expo-location`), **gestión incremental de permisos** con explicación previa (*rationale*) y redirección a Ajustes, además de una **suite TDD automatizada** con `bun test`.
+La aplicación `todo-notes-app v2` (lista de tareas multiusuario offline-first con cámara, galería, archivos privados, GPS, permisos incrementales y sesión en `expo-secure-store`) evoluciona hacia **`todo-notes-app v3`** mediante cuatro pilares:
+1. **Unificación del proyecto** en la raíz de `DESARROLLO DE APLICACIONES MÓVILES/todo-notes-app` (conservando historial Git y tags `entrega-u1` y `entrega-u2`).
+2. **Endurecimiento y pruebas de seguridad con TDD**: hashing criptográfico con *salt* para contraseñas locales (`expo-crypto`), protección contra fuerza bruta (*rate-limiting* en login), protección contra *path traversal*, logger seguro sin filtración de secretos y script de auditoría estática.
+3. **Entorno multi-emulador y depuración avanzada**: configuración de 2 perfiles Android (AVD) y 2 perfiles iOS (Simulator), scripts reproducibles de escenarios (GPS, modo avión, permisos, rotación) y bitácora técnica de hallazgos de depuración y rendimiento (`docs/Debugging_Log.md`).
+4. **Automatización E2E real con Appium 2**: instrumentación determinista de controles con `testID` y suite de 7 especificaciones E2E ejecutables en Android Emulator e iOS Simulator sobre Development Builds nativos.
 
-## 3. Objetivos evaluables (ajustados a APIs internas del dispositivo)
+## 3. Objetivos evaluables (mapeados a la Rúbrica Unidad 3)
 
-| # | Objetivo | Capacidad cubierta |
-|---|---|---|
-| O1 | Capturar fotos con la cámara o galería, guardarlas en el almacenamiento privado de la app y registrar GPS al crear tareas | Cámara, Galería, Sistema de archivos, GPS y optimización (compresión, timeout 10 s, UI optimista) |
-| O2 | Solicitar permisos de forma incremental con explicación previa (*rationale*), manejando denegación con alternativa y bloqueo con acceso directo a Ajustes | Permisos nativos en Android e iOS (`whenInUse`, sin permisos en segundo plano) |
-| O3 | Almacenamiento local avanzado y multiusuario 100 % en el dispositivo | `AsyncStorage` aislado por `userId` (`tasks_v2:<userId>`, `users_v1`), migración U1→U2, fotos privadas y `expo-secure-store` |
-| O4 | Sistema de autenticación local (iniciar sesión, crear cuenta, mostrar/ocultar contraseña, cuentas de prueba y cierre de sesión) | Seguridad de sesión en Keychain/Keystore, aislamiento por usuario y continuidad offline |
-| O5 | Pruebas automatizadas TDD sobre lógica de dominio, almacenamiento, permisos, periféricos y autenticación | Suite `bun test --coverage` con dobles de prueba (*fakes*), reloj simulado y pruebas tabulares |
+| # | Objetivo | Indicador de rúbrica / requisito | Peso / Alcance |
+|---|---|---|---|
+| `O1` | Configurar emuladores Android (2 AVDs) e iOS (2 Simulators) con Development Builds nativos y scripts de escenarios (GPS, offline, permisos, rotación) | Configura emuladores en diferentes plataformas y versiones asegurando múltiples escenarios de uso | **30 pts** |
+| `O2` | Aplicar técnicas avanzadas de depuración y profiling (RN DevTools/Hermes, Perf Monitor, `adb logcat`, `simctl log`, estrés 50+ tareas, logger seguro) resolviendo defectos reales | Implementa técnicas de depuración en emuladores mejorando estabilidad y rendimiento | **40 pts** |
+| `O3` | Diseñar y ejecutar suite automatizada E2E con Appium 2 + WebdriverIO (Page Object Model, `UiAutomator2` + `XCUITest`, 7 specs) + suite TDD `bun test --coverage` | Realiza pruebas automatizadas en emuladores para asegurar la calidad continua | **30 pts** |
+| `O4` | Endurecer autenticación y datos locales con TDD (hashing con salt en `users_v1`, *rate-limiting*, sanitización de rutas, suite de seguridad y auditoría estática) | Requisitos transversales de seguridad, protección de datos y auditoría del encargo | **Transversal (TDD)** |
 
 ## 4. Alcance funcional
 
-### 4.1 Heredado de la Unidad 1 (conservado sin regresiones)
-Crear, editar, completar, eliminar, filtrar (`Todas` / `Pendientes` / `Completadas`) y buscar tareas en tiempo real; persistencia local y suite de regresión `src/__tests__/taskLogic.test.ts` (13 pruebas sobre `taskRules.ts`).
+### 4.1 Heredado de Unidad 1 y Unidad 2 (conservado sin regresiones)
+- CRUD completo de tareas (crear, editar, completar, eliminar), filtros (`Todas` / `Pendientes` / `Completadas`) y búsqueda en tiempo real.
+- Autenticación y registro local multiusuario offline (`LoginScreen`), aislamiento estricto por `userId` (`tasks_v2:<userId>`, `photos/<userId>/...`), persistencia de sesión en `expo-secure-store` y cierre de sesión.
+- Cámara, galería en almacenamiento privado (`expo-file-system`), captura GPS no bloqueante (`expo-location`) con enlace a Mapas y gestión incremental de permisos con *rationale* y redirección a Ajustes.
+- Base de **155 pruebas automatizadas** en `bun test` (`97.80 %` cobertura de líneas).
 
-### 4.2 Nuevo en Unidad 2
-1. **Autenticación y registro local multiusuario**:
-   - Pantalla de acceso (`LoginScreen`) con pestaña/selector **«Iniciar sesión» / «Crear cuenta»**.
-   - Validación local de usuario (incluye `@` para soportar formato correo o alias), contraseña (mín. 6 caracteres), confirmación de contraseña y botón de **mostrar/ocultar contraseña**.
-   - Cuentas de prueba preconfiguradas (`emilys` / `emilyspass` y `michaelw` / `michaelwpass`) con botones rápidos para demostración.
-   - Creación de nuevas cuentas guardadas localmente en el dispositivo (`users_v1`) evitando duplicados.
-   - Sesión activa guardada en almacenamiento seguro (`expo-secure-store`), persistente al cerrar/reabrir la app incluso en modo avión.
-   - Aislamiento estricto por usuario (`tasks_v2:<userId>` y `photos/<userId>/...`) y cierre de sesión (`Salir`).
-2. **Cámara y galería**: tomar foto o elegir de galería al crear o editar; miniatura en la tarjeta; vista ampliada en modal; quitar o reemplazar foto con limpieza automática del archivo anterior.
-3. **GPS al crear la tarea**: captura automática no bloqueante (UI optimista) y botón «Verificar GPS» al crear; registra latitud, longitud, precisión en metros (`±N m`), aviso visual si la precisión es baja (`> 100 m`), inmutabilidad al editar y botón «Abrir en mapa» (`Apple Maps` en iOS / `geo:` en Android).
-4. **Permisos incrementales**: explicación previa antes del diálogo nativo del sistema operativo; alternativa de galería al denegar cámara; manejo de permiso bloqueado (`canAskAgain = false` o doble denegación en Android Expo Go) con botón «Abrir ajustes» y sincronización pasiva vía `AppState` al regresar de Ajustes.
-5. **Almacenamiento local privado**: migración única de tareas U1 (`@ipss_todo_app:tasks_v1` excluyendo `seed-*`) y persistencia de fotos en `Paths.document/photos/<userId>/`.
+### 4.2 Nuevo en Unidad 3
+1. **Seguridad y auditoría TDD**:
+   - `PasswordHasher` (`expo-crypto`): hashing SHA-256 iterado con *salt* aleatorio por cuenta y migración automática transparente de cuentas *legacy* de U2 (`users_v1`).
+   - `LoginRateLimiter`: bloqueo temporal tras 5 intentos fallidos consecutivos de login por usuario (`AUTH_RATE_LIMITED`).
+   - `DebugLogger`: registro estructurado activo solo en desarrollo (`__DEV__`) con redacción recursiva de secretos (`password`, `passwordHash`, `accessToken`, `refreshToken`, `token`, `secret`).
+   - Hardening contra *path traversal* en `userId` y rutas de fotos + suite `security.test.ts` + script `audit:security`.
+2. **Emuladores multiplataforma (Android + iOS) y Development Builds**:
+   - Definición de identificadores nativos en `app.json` (`com.ipss.todonotesapp`) y compilación local (`expo run:android` / `expo run:ios`).
+   - Scripts de automatización de escenarios en emuladores (`scripts/emulators/android-scenarios.sh` e `ios-scenarios.sh`) para simular coordenadas GPS, modo avión, reseteo de permisos y capturas.
+3. **Depuración avanzada, profiling y estabilidad**:
+   - Escenario de estrés (50+ tareas con miniaturas/ubicación), medición de FPS/JS thread, memoria, tiempos de arranque y logs nativos.
+   - Corrección TDD de hallazgos reproducidos en emuladores (manejo sin cámara física en emulador, layout en pantallas compactas, re-renders o límites de memoria) documentada en `docs/Debugging_Log.md`.
+4. **Instrumentación `TEST_IDS` y Suite E2E Appium 2 (`e2e/`)**:
+   - Catálogo centralizado `src/constants/testIds.ts` conectado a todos los controles interactivos.
+   - Page Object Model + 7 specs E2E ejecutados en `UiAutomator2` (Android) y `XCUITest` (iOS) con capturas automáticas por flujo.
 
-### 4.3 Fuera de alcance (descartado por actualización del docente)
-- Sincronización remota con servidor REST (`DummyJSON` `/todos`), cola de outbox contra backend externo, importación de tareas desde servicio web externo y consulta del clima en Open-Meteo.
-- Login con Google/Apple, mapas embebidos con API keys de pago y notificaciones push.
+### 4.3 Fuera de alcance
+- Integración con servicios web o APIs externas REST (sincronización remota, importación desde backend, clima externo), Firebase Authentication, Auth0 y notificaciones push.
 
-## 5. Usuarios y roles
+## 5. Escenarios de prueba en emuladores
 
-| Rol | Capacidades |
-|---|---|
-| Visitante (sin sesión) | Iniciar sesión o crear una nueva cuenta local en el dispositivo. |
-| Usuario autenticado | CRUD completo de **sus** tareas, adjuntar/ampliar/reemplazar fotos, registrar ubicación GPS al crear, abrir coordenadas en Mapas y cerrar sesión. |
+| ID | Escenario | Plataforma(s) | Qué verifica |
+|---|---|---|---|
+| `ESC-01` | Login, validación y fuerza bruta | Android + iOS | Inicio con cuenta semilla, validación de errores, bloqueo tras 5 fallos (`AUTH_RATE_LIMITED`) y recuperación |
+| `ESC-02` | Registro local y aislamiento multiusuario | Android + iOS | Crear cuenta nueva, crear tareas privadas, cerrar sesión, entrar con otro usuario y validar aislamiento total |
+| `ESC-03` | CRUD completo y persistencia | Android + iOS | Crear, editar, completar, eliminar tarea y verificar persistencia tras reiniciar la app |
+| `ESC-04` | Filtros y búsqueda en tiempo real | Android + iOS | Contadores dinámicos, tabs `Todas`/`Pendientes`/`Completadas` y filtro por texto |
+| `ESC-05` | GPS simulado y enlace a Mapas | Android + iOS | Inyección de coordenadas (`adb emu geo fix` / `simctl location set`), precisión `±N m` e inmutabilidad al editar |
+| `ESC-06` | Permisos incrementales y manejo sin cámara | Android + iOS | Rationale previo, denegación/bloqueo (`Ajustes`), alternativa de galería y fallback seguro sin cámara física |
+| `ESC-07` | Modo offline, reinicio y estrés (50+ tareas) | Android + iOS | Modo avión persistiendo sesión `SecureStore` y fluidez de scroll/render con carga de estrés |
 
 ## 6. Entregables
 
-1. **Repositorio Git (`todo-notes-app`, rama `unidad2`)**: código completo, documentos `docs/` (`Brief.md`, `Domain.md`, `Stack.md`, `Plan.md`) y commits fase por fase (`test:` + `feat:`) como evidencia de metodología TDD.
-2. **Informe integrado en `README.md`**: arquitectura, equivalencia Ionic→Expo, detalle de cada API interna y periférico implementado, pantallazos reales en **iPhone** y **Android (OnePlus)**, tabla comparativa de precisión GPS vs. Mapas, metodología TDD y salida de `bun test --coverage`.
-3. **Demostración en video** (flujo completo en dispositivo físico: registro/login, aislamiento multiusuario, creación de tarea con foto y GPS, denegación/bloqueo de permisos, modo avión y pruebas `bun test`).
+1. **Repositorio Git unificado (`todo-notes-app`, rama `unidad3` → PR → `main`, tag `entrega-u3`)**: código fuente, suite `bun test` ampliada, suite `e2e/` Appium + WebdriverIO, `scripts/`, `docs/` sincronizado (incluyendo `Debugging_Log.md`) y commits TDD (`test:` → `feat:`/`fix:`).
+2. **Informe de entrega PDF (`EVU3_APELLIDO_NOMBRE.pdf`)**: máximo 6 páginas, fuente Arial 12, interlineado 1,15, alineación justificada, páginas numeradas y portada institucional, con evidencia de emuladores, técnicas de depuración, resultados de Appium y pruebas de seguridad.
+3. **README.md actualizado**: resumen técnico v3, comandos de ejecución de emuladores/Appium/auditoría y capturas reales de ejecución en `Capturas/u3/`.
+4. **Paquete del código del proyecto en formato `.rar`**: conforme a las instrucciones del formato de entrega.
 
 ## 7. Criterios de éxito (checklist final)
 
-- [x] Permisos incrementales con rationale, denegación y bloqueo→Ajustes probados en iPhone y Android.
-- [x] Fotos de cámara y galería guardadas en directorio privado (`expo-file-system`), persistentes tras reiniciar sin red y eliminadas al borrar/reemplazar.
-- [x] Captura GPS no bloqueante al crear (con timeout de 10 s), inmutable al editar, medida en ambos SO y con enlace directo a Mapas.
-- [x] Registro de nuevas cuentas locales («Crear cuenta») + inicio/cierre de sesión + aislamiento entre usuarios verificados en ambos teléfonos.
-- [x] Sesión persistente en `expo-secure-store` incluso en modo avión.
-- [x] `bun test --coverage` >= 80 %, `bun --bun x tsc --noEmit` y `bun --bun x expo lint` sin errores.
-- [x] Informe completo en `README.md` con capturas reales embebidas desde `Capturas/u2/`.
+- [ ] Proyecto consolidado en la raíz de `DESARROLLO DE APLICACIONES MÓVILES/todo-notes-app` sin rutas duplicadas y con historial Git intacto (`entrega-u1`, `entrega-u2`).
+- [ ] Cero contraseñas en texto plano en `users_v1` (todas con `passwordHash` + salt único, incluida migración de semillas y cuentas previas) y *rate-limiting* activo en login.
+- [ ] Suite `bun test --coverage` >= 80 % (manteniendo o superando el nivel de U2, con pruebas de hashing, rate-limiting, `DebugLogger`, seguridad `SEC-01..SEC-08` y `TEST_IDS`).
+- [ ] `bun --bun x tsc --noEmit`, `bun --bun x expo lint` y `bun run audit:security` con 0 errores.
+- [ ] Emuladores Android (2 AVDs) e iOS (2 Simulators) configurados con Development Builds nativos funcionales y escenarios simulados documentados.
+- [ ] Bitácora de depuración y optimización (`docs/Debugging_Log.md`) con hallazgos reales reproducidos, causa raíz, solución TDD y métricas Antes/Después.
+- [ ] Suite Appium 2 + WebdriverIO (7 specs E2E) ejecutada con 100 % de éxito en Android Emulator e iOS Simulator y evidencia capturada en `Capturas/u3/`.
+- [ ] Informe PDF (`EVU3_APELLIDO_NOMBRE.pdf` <= 6 páginas) y archivo `.rar` listos para entrega en plataforma.

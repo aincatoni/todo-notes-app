@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import { View, Text, StyleSheet, Pressable, Alert, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Photo, Task } from '../types/task';
@@ -45,9 +46,14 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
   };
 
   return (
-    <View style={[styles.card, task.completed && styles.cardCompleted]}>
+    <View
+      testID={TEST_IDS.taskItem.container}
+      collapsable={false}
+      style={[styles.card, task.completed && styles.cardCompleted]}
+    >
       {/* Botón de toggle / Checkbox */}
       <Pressable
+        testID={TEST_IDS.taskItem.toggleButton}
         onPress={() => onToggle(task.id)}
         hitSlop={8}
         style={styles.checkboxTouchArea}
@@ -67,6 +73,7 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
       {/* Contenido principal: Título, descripción y fecha */}
       <View style={styles.content}>
         <Text
+          testID={TEST_IDS.taskItem.title}
           style={[styles.title, task.completed && styles.titleCompleted]}
           numberOfLines={2}
         >
@@ -75,6 +82,7 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
 
         {Boolean(task.description) && (
           <Text
+            testID={TEST_IDS.taskItem.description}
             style={[styles.description, task.completed && styles.descriptionCompleted]}
             numberOfLines={3}
           >
@@ -84,6 +92,7 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
 
         {task.photo && (
           <Pressable
+            testID={TEST_IDS.taskItem.photoThumbnail}
             onPress={() => onPreviewPhoto?.(task.photo!)}
             style={({ pressed }) => [
               styles.photoThumbnailRow,
@@ -128,6 +137,7 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
             pressed && styles.actionButtonPressed,
           ]}
           accessibilityRole="button"
+          testID={TEST_IDS.taskItem.editButton}
           accessibilityLabel={`Editar tarea ${task.title}`}
         >
           <Ionicons name="pencil-sharp" size={17} color="#2563EB" />
@@ -142,6 +152,7 @@ const TaskItemComponent: React.FC<TaskItemProps> = ({
             pressed && styles.actionButtonPressed,
           ]}
           accessibilityRole="button"
+          testID={TEST_IDS.taskItem.deleteButton}
           accessibilityLabel={`Eliminar tarea ${task.title}`}
         >
           <Ionicons name="trash-outline" size={17} color="#DC2626" />

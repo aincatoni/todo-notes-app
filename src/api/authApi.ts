@@ -2,12 +2,14 @@ import { HttpClient } from '../adapters/http';
 import { createAppError, isAppError } from '../domain/errors';
 import { AuthApi, AuthLoginResult, AuthRefreshResult } from '../ports/api';
 import { Clock } from '../ports/clock';
+import { PasswordHasher } from '../ports/hasher';
 import { TaskStorage } from '../storage/taskStorage';
 import { User } from '../types/auth';
 
 export interface LocalAuthApiDeps {
   taskStorage: TaskStorage;
   clock: Clock;
+  hasher: PasswordHasher;
   defaultExpiresInMins?: number;
 }
 
@@ -268,7 +270,15 @@ export function createLocalAuthApi(deps: LocalAuthApiDeps): AuthApi {
         (a) => a.username.toLowerCase() === normalized
       );
 
-      if (!account || account.password !== password) {
+      if (!account || !account.passwordHash) {
+        throw createAppError('AUTH_INVALID_CREDENTIALS');
+      }
+
+      const validPassword = await deps.hasher.verify(
+        password,
+        account.passwordHash
+      );
+      if (!validPassword) {
         throw createAppError('AUTH_INVALID_CREDENTIALS');
       }
 

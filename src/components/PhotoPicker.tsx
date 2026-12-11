@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import {
   ActivityIndicator,
   Image,
@@ -22,10 +23,26 @@ const RESOURCE_BUTTONS: {
   action: 'camera' | 'mediaLibrary' | 'location';
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
+  testId: string;
 }[] = [
-  { action: 'camera', label: 'Tomar foto', icon: 'camera-outline' },
-  { action: 'mediaLibrary', label: 'Elegir de galería', icon: 'images-outline' },
-  { action: 'location', label: 'Verificar GPS', icon: 'location-outline' },
+  {
+    action: 'camera',
+    label: 'Tomar foto',
+    icon: 'camera-outline',
+    testId: TEST_IDS.photoPicker.cameraButton,
+  },
+  {
+    action: 'mediaLibrary',
+    label: 'Elegir de galería',
+    icon: 'images-outline',
+    testId: TEST_IDS.photoPicker.galleryButton,
+  },
+  {
+    action: 'location',
+    label: 'Verificar GPS',
+    icon: 'location-outline',
+    testId: TEST_IDS.taskModal.captureLocationButton,
+  },
 ];
 
 export interface PhotoNotice {
@@ -78,7 +95,7 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
   };
 
   return (
-    <View style={styles.fieldGroup}>
+    <View testID={TEST_IDS.photoPicker.container} collapsable={false} style={styles.fieldGroup}>
       <View style={styles.labelRow}>
         <Text style={styles.label}>
           Recursos del dispositivo (Cámara, Galería y GPS)
@@ -99,7 +116,11 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Ampliar foto adjunta"
           >
-            <Image source={{ uri: photo.uri }} style={styles.thumbnail} />
+            <Image
+              testID={TEST_IDS.photoPicker.previewImage}
+              source={{ uri: photo.uri }}
+              style={styles.thumbnail}
+            />
             <View style={styles.zoomHint}>
               <Ionicons name="expand-outline" size={14} color="#FFFFFF" />
             </View>
@@ -134,6 +155,7 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
                   pressed && styles.buttonPressed,
                 ]}
                 accessibilityRole="button"
+                testID={TEST_IDS.photoPicker.removeButton}
                 accessibilityLabel="Quitar foto"
               >
                 <Text style={styles.smallDangerText}>Quitar foto</Text>
@@ -144,12 +166,13 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
       )}
 
       <View style={styles.permissionButtonsRow}>
-        {RESOURCE_BUTTONS.map(({ action, label, icon }) => {
+        {RESOURCE_BUTTONS.map(({ action, label, icon, testId }) => {
           const outcome = permissionOutcomes[action];
           const isDisabled = busy || (action === 'location' && locationLoading);
           return (
             <Pressable
               key={action}
+              testID={testId}
               onPress={() => handleResourcePress(action)}
               disabled={isDisabled}
               style={({ pressed }) => [

@@ -14,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { validatePassword, validateUsername } from '../domain/validators';
+import { TEST_IDS } from '../constants/testIds';
 
 export interface LoginScreenProps {
   submitting: boolean;
@@ -68,6 +69,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   const handleSwitchMode = (nextMode: AuthMode) => {
+    Keyboard.dismiss();
     if (nextMode === mode || submitting) {
       return;
     }
@@ -117,6 +119,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <KeyboardAvoidingView
+      testID={TEST_IDS.auth.screen}
+      collapsable={false}
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
@@ -125,6 +129,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           styles.scrollContent,
           { paddingBottom: Math.max(16, insets.bottom) },
         ]}
+        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -152,6 +157,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: !isRegisterMode }}
+              testID={TEST_IDS.auth.modeLoginTab}
               accessibilityLabel="Modo iniciar sesión"
             >
               <Text
@@ -173,6 +179,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: isRegisterMode }}
+              testID={TEST_IDS.auth.modeRegisterTab}
               accessibilityLabel="Modo crear cuenta"
             >
               <Text
@@ -187,9 +194,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </View>
 
           {Boolean(displayedError) && (
-            <View style={styles.errorBanner} accessibilityRole="alert">
+            <View style={styles.errorBanner}>
               <Ionicons name="alert-circle" size={18} color="#DC2626" />
-              <Text style={styles.errorText}>{displayedError}</Text>
+              <Text
+                testID={TEST_IDS.auth.errorText}
+                accessibilityRole="alert"
+                style={styles.errorText}
+              >
+                {displayedError}
+              </Text>
             </View>
           )}
 
@@ -213,8 +226,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     clearErrors();
                   }}
                   autoCapitalize="words"
+                  autoComplete="off"
+                  textContentType="none"
                   editable={!submitting}
-                  returnKeyType="next"
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                   accessibilityLabel="Nombre para mostrar"
                 />
               </View>
@@ -246,8 +262,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                autoComplete="off"
+                textContentType="none"
                 editable={!submitting}
-                returnKeyType="next"
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                testID={TEST_IDS.auth.usernameInput}
                 accessibilityLabel="Usuario o correo"
               />
             </View>
@@ -274,13 +294,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
+                autoComplete="off"
+                textContentType="oneTimeCode"
                 editable={!submitting}
-                returnKeyType={isRegisterMode ? 'next' : 'done'}
-                onSubmitEditing={() => {
-                  if (!isRegisterMode) {
-                    void handleSubmit();
-                  }
-                }}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                testID={TEST_IDS.auth.passwordInput}
                 accessibilityLabel="Contraseña"
               />
               <Pressable
@@ -322,9 +341,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   secureTextEntry={!showConfirmPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  autoComplete="off"
+                  textContentType="oneTimeCode"
                   editable={!submitting}
                   returnKeyType="done"
-                  onSubmitEditing={() => void handleSubmit()}
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  testID={TEST_IDS.auth.confirmPasswordInput}
                   accessibilityLabel="Confirmar contraseña"
                 />
                 <Pressable
@@ -350,6 +372,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           )}
 
           <Pressable
+            testID={TEST_IDS.auth.submitButton}
             onPress={() => void handleSubmit()}
             disabled={submitting}
             style={({ pressed }) => [
@@ -388,9 +411,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 Cuentas de prueba multisesión
               </Text>
               <View style={styles.demoRow}>
-                {DEMO_ACCOUNTS.map((account) => (
+                {DEMO_ACCOUNTS.map((account, index) => (
                   <Pressable
                     key={account.username}
+                    testID={
+                      index === 0 ? TEST_IDS.auth.demoUserButton : undefined
+                    }
                     onPress={() =>
                       handleSelectDemo(account.username, account.password)
                     }

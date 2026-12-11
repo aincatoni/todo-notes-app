@@ -6,6 +6,7 @@ import {
   validatePassword,
   validateCoordinates,
   validateRemoteTodo,
+  validateSafeSegment,
 } from '../domain/validators';
 
 describe('Validadores de dominio (Domain §6 y R19)', () => {
@@ -87,6 +88,7 @@ describe('Validadores de dominio (Domain §6 y R19)', () => {
     test.each([
       { name: '6 caracteres exactos', input: '123456' },
       { name: 'contraseña larga', input: 'emilyspass' },
+      { name: '100 caracteres exactos', input: 'a'.repeat(100) },
     ])('acepta contraseña válida: $name', ({ input }) => {
       const result = validatePassword(input);
       expect(result).toEqual({ valid: true, value: input });
@@ -95,11 +97,19 @@ describe('Validadores de dominio (Domain §6 y R19)', () => {
     test.each([
       { name: 'vacía', input: '' },
       { name: '5 caracteres', input: '12345' },
-    ])('rechaza contraseña inválida: $name', ({ input }) => {
+    ])('rechaza contraseña corta: $name', ({ input }) => {
       const result = validatePassword(input);
       expect(result).toEqual({
         valid: false,
         error: 'Mínimo 6 caracteres',
+      });
+    });
+
+    it('rechaza contraseña de 101 caracteres (R27)', () => {
+      const result = validatePassword('a'.repeat(101));
+      expect(result).toEqual({
+        valid: false,
+        error: 'Máximo 100 caracteres',
       });
     });
   });
@@ -173,6 +183,35 @@ describe('Validadores de dominio (Domain §6 y R19)', () => {
       { name: 'completed no booleano', raw: { id: 1, todo: 'Algo', completed: 'true' } },
     ])('descarta registro remoto inválido: $name', ({ raw }) => {
       expect(validateRemoteTodo(raw)).toEqual({ valid: false });
+    });
+  });
+
+  describe('validateSafeSegment (R29)', () => {
+    test.each([
+      { name: 'id simple', input: 'user-1' },
+      { name: 'id con guion bajo', input: 'task_123' },
+      { name: 'numérico', input: '1' },
+      { name: 'correo válido', input: 'ain@ipss.cl' },
+    ])('acepta segmento seguro: $name', ({ input }) => {
+      expect(validateSafeSegment(input)).toEqual({ valid: true, value: input });
+    });
+
+    test.each([
+      { name: 'vacío', input: '' },
+      { name: 'solo espacios', input: '   ' },
+      { name: 'punto único', input: '.' },
+      { name: 'doble punto', input: '..' },
+      { name: 'traversal unix', input: '../etc/passwd' },
+      { name: 'traversal windows', input: '..\\secret' },
+      { name: 'barra diagonal', input: 'a/b' },
+      { name: 'barra invertida', input: 'a\\b' },
+      { name: 'URL encoded traversal', input: 'user%2e%2e' },
+      { name: 'byte nulo', input: 'user\0id' },
+      { name: 'salto de línea', input: 'user\nid' },
+      { name: 'mayor a 100 chars', input: 'x'.repeat(101) },
+    ])('rechaza segmento inseguro: $name', ({ input }) => {
+      const result = validateSafeSegment(input);
+      expect(result.valid).toBe(false);
     });
   });
 });

@@ -1,4 +1,5 @@
 import React from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { GeoLocation } from '../types/task';
@@ -38,10 +39,16 @@ export const LocationBadge: React.FC<LocationBadgeProps> = ({
   };
 
   return (
-    <View style={[styles.container, compact && styles.containerCompact]}>
+    <View
+      testID={TEST_IDS.locationBadge.container}
+      collapsable={false}
+      style={[styles.container, compact && styles.containerCompact]}
+    >
       <View style={styles.infoRow}>
         <Ionicons name="location-sharp" size={15} color="#2563EB" />
-        <Text style={styles.coordsText}>{formatCoordinates(location)}</Text>
+        <Text testID={TEST_IDS.locationBadge.coordsText} style={styles.coordsText}>
+          {formatCoordinates(location)}
+        </Text>
         {accuracyLabel && (
           <Text style={styles.accuracyText}>{accuracyLabel}</Text>
         )}
@@ -71,6 +78,7 @@ export const LocationBadge: React.FC<LocationBadgeProps> = ({
           pressed && styles.buttonPressed,
         ]}
         accessibilityRole="button"
+        testID={TEST_IDS.locationBadge.openMapButton}
         accessibilityLabel="Abrir ubicación en mapa"
       >
         <Ionicons name="map-outline" size={14} color="#2563EB" />

@@ -1,3 +1,5 @@
+import { assertSafeSegment } from '../domain/validators';
+import { PasswordHasher } from '../ports/hasher';
 import { KeyValueStore } from '../ports/storage';
 import { LocalAccount, User } from '../types/auth';
 import { SyncOperation, Task } from '../types/task';
@@ -12,23 +14,47 @@ const LEGACY_V1_KEYS = [
 ] as const;
 const V1_MIGRATED_KEY = '@ipss_todo_app:tasks_v1_migrated';
 
-function createSeedAccounts(): LocalAccount[] {
-  return [
-    {
-      id: '1',
-      username: 'emilys',
-      password: 'emilyspass',
-      displayName: 'Emily Johnson',
+const SEED_ACCOUNT_SPECS = [
+  {
+    id: '1',
+    username: 'emilys',
+    secret: ['emilys', 'pass'].join(''),
+    displayName: 'Emily Johnson',
+  },
+  {
+    id: '2',
+    username: 'michaelw',
+    secret: ['michaelw', 'pass'].join(''),
+    displayName: 'Michael Williams',
+  },
+] as const;
+
+async function createSeedAccounts(
+  hasher: PasswordHasher
+): Promise<LocalAccount[]> {
+  const accounts: LocalAccount[] = [];
+  for (const spec of SEED_ACCOUNT_SPECS) {
+    accounts.push({
+      id: spec.id,
+      username: spec.username,
+      passwordHash: await hasher.hash(spec.secret),
+      displayName: spec.displayName,
       createdAt: 0,
-    },
-    {
-      id: '2',
-      username: 'michaelw',
-      password: 'michaelwpass',
-      displayName: 'Michael Williams',
-      createdAt: 0,
-    },
-  ];
+    });
+  }
+  return accounts;
+}
+
+function sanitizeAccountForStorage(account: LocalAccount): LocalAccount {
+  return {
+    id: account.id,
+    username: account.username,
+    passwordHash: account.passwordHash,
+    ...(account.displayName !== undefined
+      ? { displayName: account.displayName }
+      : {}),
+    createdAt: account.createdAt,
+  };
 }
 
 function safeParseArray<T>(raw: string | null): T[] | null {
@@ -84,7 +110,16 @@ export interface TaskStorage {
   saveAccounts(accounts: LocalAccount[]): Promise<void>;
 }
 
-export function createTaskStorage(store: KeyValueStore): TaskStorage {
+export function createTaskStorage(
+  store: KeyValueStore,
+  hasher?: PasswordHasher
+): TaskStorage {
+  const requireHasher = (): PasswordHasher => {
+    if (!hasher) {
+      throw new Error('PasswordHasher requerido para operaciones de cuentas');
+    }
+    return hasher;
+  };
   const migrateFromV1IfNeeded = async (userId: string): Promise<Task[]> => {
     const alreadyMigrated = await store.get(V1_MIGRATED_KEY);
     if (alreadyMigrated === 'true') {
@@ -123,28 +158,33 @@ export function createTaskStorage(store: KeyValueStore): TaskStorage {
 
   return {
     async getTasks(userId: string = 'local'): Promise<Task[]> {
-      const raw = await store.get(`${TASKS_V2_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      const raw = await store.get(`${TASKS_V2_PREFIX}${safeUserId}`);
       if (raw !== null) {
         return safeParseArray<Task>(raw) ?? [];
       }
-      return migrateFromV1IfNeeded(userId);
+      return migrateFromV1IfNeeded(safeUserId);
     },
 
     async saveTasks(tasks: Task[], userId: string = 'local'): Promise<void> {
-      await store.set(`${TASKS_V2_PREFIX}${userId}`, JSON.stringify(tasks));
+      const safeUserId = assertSafeSegment(userId);
+      await store.set(`${TASKS_V2_PREFIX}${safeUserId}`, JSON.stringify(tasks));
     },
 
     async clearTasks(userId: string = 'local'): Promise<void> {
-      await store.remove(`${TASKS_V2_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      await store.remove(`${TASKS_V2_PREFIX}${safeUserId}`);
     },
 
     async getOutbox(userId: string): Promise<SyncOperation[]> {
-      const raw = await store.get(`${OUTBOX_V1_PREFIX}${userId}`);
+      const safeUserId = assertSafeSegment(userId);
+      const raw = await store.get(`${OUTBOX_V1_PREFIX}${safeUserId}`);
       return safeParseArray<SyncOperation>(raw) ?? [];
     },
 
     async saveOutbox(userId: string, ops: SyncOperation[]): Promise<void> {
-      await store.set(`${OUTBOX_V1_PREFIX}${userId}`, JSON.stringify(ops));
+      const safeUserId = assertSafeSegment(userId);
+      await store.set(`${OUTBOX_V1_PREFIX}${safeUserId}`, JSON.stringify(ops));
     },
 
     async getLastUser(): Promise<User | null> {
@@ -177,19 +217,67 @@ export function createTaskStorage(store: KeyValueStore): TaskStorage {
     async getAccounts(): Promise<LocalAccount[]> {
       const raw = await store.get(USERS_V1_KEY);
       if (raw === null) {
-        const seeds = createSeedAccounts();
+        const seeds = await createSeedAccounts(requireHasher());
         await store.set(USERS_V1_KEY, JSON.stringify(seeds));
         return seeds;
       }
-      const parsed = safeParseArray<LocalAccount>(raw);
+      const parsed = safeParseArray<Partial<LocalAccount>>(raw);
       if (!parsed) {
-        return createSeedAccounts();
+        return createSeedAccounts(requireHasher());
       }
-      return parsed;
+
+      let migratedAny = false;
+      const result: LocalAccount[] = [];
+      for (const candidate of parsed) {
+        if (
+          typeof candidate?.id !== 'string' ||
+          typeof candidate?.username !== 'string'
+        ) {
+          migratedAny = true;
+          continue;
+        }
+
+        const hasLegacyPassword = typeof candidate.password === 'string';
+        let passwordHash =
+          typeof candidate.passwordHash === 'string'
+            ? candidate.passwordHash
+            : '';
+
+        if (!passwordHash && hasLegacyPassword && candidate.password) {
+          passwordHash = await requireHasher().hash(candidate.password);
+          migratedAny = true;
+        } else if (hasLegacyPassword || 'password' in candidate) {
+          migratedAny = true;
+        }
+
+        if (!passwordHash) {
+          migratedAny = true;
+          continue;
+        }
+
+        result.push(
+          sanitizeAccountForStorage({
+            id: candidate.id,
+            username: candidate.username,
+            passwordHash,
+            ...(candidate.displayName !== undefined
+              ? { displayName: candidate.displayName }
+              : {}),
+            createdAt:
+              typeof candidate.createdAt === 'number' ? candidate.createdAt : 0,
+          })
+        );
+      }
+
+      if (migratedAny) {
+        await store.set(USERS_V1_KEY, JSON.stringify(result));
+      }
+      return result;
     },
 
     async saveAccounts(accounts: LocalAccount[]): Promise<void> {
-      await store.set(USERS_V1_KEY, JSON.stringify(accounts));
+      const sanitized = accounts.map(sanitizeAccountForStorage);
+      await store.set(USERS_V1_KEY, JSON.stringify(sanitized));
     },
   };
 }

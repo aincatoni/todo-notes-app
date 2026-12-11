@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { TEST_IDS } from '../constants/testIds';
 import {
   AppState,
   View,
@@ -380,7 +381,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
     >
       <Pressable style={styles.backdrop} onPress={handleCancelModal} />
 
-      <View style={styles.modalContent}>
+      <View testID={TEST_IDS.taskModal.container} collapsable={false} style={styles.modalContent}>
         {/* Header del modal */}
         <View style={styles.header}>
           <View style={styles.headerIconContainer}>
@@ -404,6 +405,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
 
         <ScrollView
           style={styles.body}
+          keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -411,7 +413,9 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
           {Boolean(errorMessage) && (
             <View style={styles.errorBanner}>
               <Ionicons name="alert-circle" size={18} color="#DC2626" />
-              <Text style={styles.errorBannerText}>{errorMessage}</Text>
+              <Text testID={TEST_IDS.taskModal.errorText} style={styles.errorBannerText}>
+                {errorMessage}
+              </Text>
             </View>
           )}
 
@@ -421,6 +425,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
               Título <Text style={styles.requiredMark}>*</Text>
             </Text>
             <TextInput
+              testID={TEST_IDS.taskModal.titleInput}
               style={[
                 styles.input,
                 Boolean(errorMessage) && styles.inputError,
@@ -433,7 +438,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
                 if (errorMessage) setErrorMessage('');
               }}
               maxLength={80}
-              autoFocus={true}
+              returnKeyType="done"
             />
             <Text style={styles.helperText}>
               {title.length}/80 caracteres
@@ -444,6 +449,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Descripción</Text>
             <TextInput
+              testID={TEST_IDS.taskModal.descriptionInput}
               style={[styles.input, styles.textArea]}
               placeholder="Detalles adicionales, notas o subtareas..."
               placeholderTextColor="#94A3B8"
@@ -480,6 +486,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
         {/* Botones de acción */}
         <View style={styles.footer}>
           <Pressable
+            testID={TEST_IDS.taskModal.cancelButton}
             onPress={handleCancelModal}
             style={({ pressed }) => [
               styles.cancelButton,
@@ -491,6 +498,7 @@ const TaskModalContent: React.FC<TaskModalContentProps> = ({
           </Pressable>
 
           <Pressable
+            testID={TEST_IDS.taskModal.saveButton}
             onPress={() => void handleSave()}
             style={({ pressed }) => [
               styles.submitButton,

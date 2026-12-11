@@ -1,16 +1,26 @@
-# EVALUACIÓN SUMATIVA UNIDAD Nº 2 — *"Los recursos son muchos"*
-## DESARROLLO DE APLICACIONES MÓVILES (`todo-notes-app` v2)
+# EVALUACIÓN SUMATIVA UNIDAD Nº 3 — Emuladores, Depuración, Seguridad TDD y E2E
+## DESARROLLO DE APLICACIONES MÓVILES (`todo-notes-app` v3)
 
 ---
 
 ### DATOS DE IDENTIFICACIÓN
 * **Institución:** Instituto Profesional San Sebastián (IPSS)
 * **Asignatura:** Desarrollo de Aplicaciones Móviles
-* **Unidad Temática:** Unidad 2 – Conexión con APIs Internas y Periféricos del Dispositivo
+* **Unidad Temática:** Unidad 3 – Emuladores, Depuración, Seguridad TDD y Pruebas Automatizadas E2E
 * **Docente:** Boris Marcelo Belmar Muñoz
 * **Estudiantes:** Pía Alarcón - Ain Cortés
 * **Año:** 2026
-* **Base evolutiva:** `todo-notes-app` Unidad 1 (tag Git `entrega-u1`, rama de trabajo `unidad2`)
+* **Base evolutiva:** `todo-notes-app` Unidad 2 (`main`), rama de trabajo `unidad3`, tag de entrega `entrega-u3`
+
+---
+
+### RESUMEN EVOLUTIVO POR UNIDAD (GUÍA DE REVISIÓN)
+
+| Unidad | Enfoque principal | Dónde revisar en este README |
+| :--- | :--- | :--- |
+| **Unidad 1** | CRUD local de tareas, filtros, búsqueda en tiempo real, `AsyncStorage` y tests de regresión. | [Sección 1.1](#11-evolución-desde-la-unidad-1-y-alcance-de-evaluación) · [Sección 9 (Tag `entrega-u1` y video)](#9-demostración-en-video-y-referencia-unidad-1) |
+| **Unidad 2** | Multiusuario offline-first, `expo-secure-store`, cámara/galería (`expo-image-picker`), GPS (`expo-location`), permisos nativos y pruebas en iPhone + OnePlus. | [Secciones 1 a 8](#1-introducción-alcance-confirmado-y-equivalencia-tecnológica) · [Sección 9 (Video U2)](#9-demostración-en-video-y-referencia-unidad-1) |
+| **Unidad 3** | Emuladores Android/iOS, seguridad TDD (`PasswordHasher`, `LoginRateLimiter`, `DebugLogger`, anti path traversal), depuración/profiling y suite E2E automatizada (Appium + WebdriverIO). | [Sección 10 (Unidad 3 completa)](#10-unidad-3--emuladores-depuración-seguridad-tdd-y-pruebas-e2e-appium) |
 
 ---
 
@@ -66,7 +76,7 @@ todo-notes-app/
 ├── app.json                             # Plugins Expo SDK 58 y textos de permisos en español
 ├── bunfig.toml                          # Umbral mínimo de cobertura 80 % (domain/services/api/storage)
 ├── eslint.config.js                     # ESLint 9 + eslint-config-expo
-├── Capturas/
+├── docs/evidencias/
 │   ├── 01.png .. 21.png                 # Evidencias preservadas de Unidad 1
 │   └── u2/                              # 18 capturas reales iOS (iPhone) y Android (OnePlus) de Unidad 2
 ├── docs/                                # Documentación viva (Brief.md, Domain.md, Stack.md, Plan.md)
@@ -106,10 +116,10 @@ todo-notes-app/
 
 | Escenario validado | iPhone (iOS) | OnePlus (Android) |
 | :--- | :---: | :---: |
-| **Pantalla de Acceso (`LoginScreen`)**<br/>Selector *Iniciar sesión / Crear cuenta*, ojito mostrar contraseña y chips rápidos `emilys (1)` / `michaelw (2)`. | <img src="Capturas/u2/01-login-ios.png" width="220" alt="Login en iPhone" /> | <img src="Capturas/u2/02-login-android.jpg" width="220" alt="Login en Android" /> |
-| **Registro local (`CU-01b`) y cuenta personalizada**<br/>Creación de cuenta `ain.catoni@gmail.com` en dispositivo y espacio aislado propio con badge limpio en cabecera. | <img src="Capturas/u2/04-aislamiento-ain-ios.png" width="220" alt="Cuenta ain.catoni@gmail.com en iPhone" /> | <img src="Capturas/u2/03-registro-android.jpg" width="220" alt="Crear cuenta en Android" /> |
-| **Aislamiento multiusuario (`R2`)**<br/>`emilys` ve solo su tarea con foto y GPS; `michaelw` inicia completamente aislado con 0 tareas. | <img src="Capturas/u2/06-aislamiento-michaelw-ios.png" width="220" alt="Usuario michaelw aislado en iPhone" /> | <img src="Capturas/u2/05-aislamiento-emilys-android.jpg" width="220" alt="Usuario emilys aislado en Android" /> |
-| **Continuidad 100 % Offline / Modo Avión (`R4`)**<br/>Con Modo Avión activo (ícono de avión en barra de estado), el login y la recuperación de tareas, foto y GPS operan sin red. | <img src="Capturas/u2/07-modo-avion-login-ios.png" width="220" alt="Login en Modo Avión iPhone" /> | <img src="Capturas/u2/08-modo-avion-sesion-ios.png" width="220" alt="Sesión activa en Modo Avión iPhone" /> |
+| **Pantalla de Acceso (`LoginScreen`)**<br/>Selector *Iniciar sesión / Crear cuenta*, ojito mostrar contraseña y chips rápidos `emilys (1)` / `michaelw (2)`. | <img src="docs/evidencias/u2/01-login-ios.png" width="220" alt="Login en iPhone" /> | <img src="docs/evidencias/u2/02-login-android.jpg" width="220" alt="Login en Android" /> |
+| **Registro local (`CU-01b`) y cuenta personalizada**<br/>Creación de cuenta `ain.catoni@gmail.com` en dispositivo y espacio aislado propio con badge limpio en cabecera. | <img src="docs/evidencias/u2/04-aislamiento-ain-ios.png" width="220" alt="Cuenta ain.catoni@gmail.com en iPhone" /> | <img src="docs/evidencias/u2/03-registro-android.jpg" width="220" alt="Crear cuenta en Android" /> |
+| **Aislamiento multiusuario (`R2`)**<br/>`emilys` ve solo su tarea con foto y GPS; `michaelw` inicia completamente aislado con 0 tareas. | <img src="docs/evidencias/u2/06-aislamiento-michaelw-ios.png" width="220" alt="Usuario michaelw aislado en iPhone" /> | <img src="docs/evidencias/u2/05-aislamiento-emilys-android.jpg" width="220" alt="Usuario emilys aislado en Android" /> |
+| **Continuidad 100 % Offline / Modo Avión (`R4`)**<br/>Con Modo Avión activo (ícono de avión en barra de estado), el login y la recuperación de tareas, foto y GPS operan sin red. | <img src="docs/evidencias/u2/07-modo-avion-login-ios.png" width="220" alt="Login en Modo Avión iPhone" /> | <img src="docs/evidencias/u2/08-modo-avion-sesion-ios.png" width="220" alt="Sesión activa en Modo Avión iPhone" /> |
 
 ---
 
@@ -138,10 +148,10 @@ Acción del usuario (Cámara / Galería / GPS)
 
 | Etapa del ciclo de permisos | Captura real | Comportamiento verificado |
 | :--- | :---: | :--- |
-| **Rationale de Ubicación (iPhone)** | <img src="Capturas/u2/09-rationale-ubicacion-ios.png" width="220" alt="Rationale ubicación iOS" /> | Explicación previa en español antes del diálogo de iOS (`R23`). |
-| **Rationale de Cámara (Android)** | <img src="Capturas/u2/10-rationale-camara-android.jpg" width="220" alt="Rationale cámara Android" /> | Explicación previa contextual al pulsar «Tomar foto» (`R22`, `R23`). |
-| **Diálogo Nativo `whenInUse` (Android)** | <img src="Capturas/u2/11-permiso-nativo-android.jpg" width="220" alt="Diálogo nativo ubicación Android" /> | Solicitud exclusivamente en primer plano (*«MIENTRAS LA APP ESTÁ EN USO»*, `R25`). |
-| **Estado Bloqueado → Ajustes (Android)** | <img src="Capturas/u2/12-permiso-bloqueado-android.jpg" width="220" alt="Permisos bloqueados con botón Abrir ajustes" /> | Transición a `Bloqueado` con banner de alerta y acceso directo a Ajustes (`R24`). |
+| **Rationale de Ubicación (iPhone)** | <img src="docs/evidencias/u2/09-rationale-ubicacion-ios.png" width="220" alt="Rationale ubicación iOS" /> | Explicación previa en español antes del diálogo de iOS (`R23`). |
+| **Rationale de Cámara (Android)** | <img src="docs/evidencias/u2/10-rationale-camara-android.jpg" width="220" alt="Rationale cámara Android" /> | Explicación previa contextual al pulsar «Tomar foto» (`R22`, `R23`). |
+| **Diálogo Nativo `whenInUse` (Android)** | <img src="docs/evidencias/u2/11-permiso-nativo-android.jpg" width="220" alt="Diálogo nativo ubicación Android" /> | Solicitud exclusivamente en primer plano (*«MIENTRAS LA APP ESTÁ EN USO»*, `R25`). |
+| **Estado Bloqueado → Ajustes (Android)** | <img src="docs/evidencias/u2/12-permiso-bloqueado-android.jpg" width="220" alt="Permisos bloqueados con botón Abrir ajustes" /> | Transición a `Bloqueado` con banner de alerta y acceso directo a Ajustes (`R24`). |
 
 ---
 
@@ -154,7 +164,7 @@ Acción del usuario (Cámara / Galería / GPS)
 
 | Modal con foto y metadatos (iPhone) | Visor ampliado `PhotoPreviewModal` (iPhone) | Tarjeta completada con foto + GPS (Android) |
 | :---: | :---: | :---: |
-| <img src="Capturas/u2/13-foto-modal-ios.png" width="220" alt="Modal editar con foto en iPhone" /> | <img src="Capturas/u2/14-foto-ampliada-ios.png" width="220" alt="Visor ampliado en iPhone" /> | <img src="Capturas/u2/15-foto-gps-tarjeta-android.jpg" width="220" alt="Tarjeta con foto y GPS en Android" /> |
+| <img src="docs/evidencias/u2/13-foto-modal-ios.png" width="220" alt="Modal editar con foto en iPhone" /> | <img src="docs/evidencias/u2/14-foto-ampliada-ios.png" width="220" alt="Visor ampliado en iPhone" /> | <img src="docs/evidencias/u2/15-foto-gps-tarjeta-android.jpg" width="220" alt="Tarjeta con foto y GPS en Android" /> |
 
 ---
 
@@ -178,7 +188,7 @@ Mediciones reales capturadas desde la misma ubicación física en Santiago de Ch
 
 | Precisión GPS `±11 m` (iPhone) | GPS apagado vs. activo `±14 m` (Android) | Apertura real en Google Maps (Android) |
 | :---: | :---: | :---: |
-| <img src="Capturas/u2/16-gps-precision-ios.png" width="220" alt="GPS ±11 m en iPhone" /> | <img src="Capturas/u2/17-gps-apagado-y-activo-android.jpg" width="220" alt="GPS apagado vs activo en Android" /> | <img src="Capturas/u2/18-abrir-en-mapa-android.jpg" width="220" alt="Google Maps abierto desde la tarea" /> |
+| <img src="docs/evidencias/u2/16-gps-precision-ios.png" width="220" alt="GPS ±11 m en iPhone" /> | <img src="docs/evidencias/u2/17-gps-apagado-y-activo-android.jpg" width="220" alt="GPS apagado vs activo en Android" /> | <img src="docs/evidencias/u2/18-abrir-en-mapa-android.jpg" width="220" alt="Google Maps abierto desde la tarea" /> |
 
 ### 6.3. Optimizaciones de rendimiento, accesibilidad y seguridad (Fase 6)
 * **`React.memo` y `FlatList`:** `TaskItem` envuelto en `React.memo`, `keyExtractor` y `renderTaskItem` memoizados con `useCallback`, y `FlatList` configurada con `initialNumToRender={10}`, `maxToRenderPerBatch={10}` y `windowSize={7}`.
@@ -293,6 +303,49 @@ bun --bun x expo lint
 ## 9. DEMOSTRACIÓN EN VIDEO Y REFERENCIA UNIDAD 1
 
 * 🎬 **Video Demostrativo Unidad 2 en iPhone (YouTube):** [https://youtube.com/shorts/jEDO7ZyLbK8](https://youtube.com/shorts/jEDO7ZyLbK8)
-* 📦 **Entrega anterior (Unidad 1):** preservada íntegramente en el tag Git [`entrega-u1`](../../tree/entrega-u1) y sus capturas originales en [`Capturas/`](Capturas/).
+* 📦 **Entrega anterior (Unidad 1):** preservada íntegramente en el tag Git [`entrega-u1`](../../tree/entrega-u1) y sus capturas originales en [`docs/evidencias/`](docs/evidencias/).
   * Video demostrativo U1 en iPhone: [https://youtube.com/shorts/k3e_sxzy7Bc](https://youtube.com/shorts/k3e_sxzy7Bc)
   * Defensa técnica U1: [https://youtu.be/deRYQaMxEqs](https://youtu.be/deRYQaMxEqs)
+
+---
+
+## 10. UNIDAD 3 — EMULADORES, DEPURACIÓN, SEGURIDAD TDD Y PRUEBAS E2E (APPIUM)
+
+### 10.1. Configuración Multi-Emulador y Scripts de Escenarios
+La aplicación cuenta con Development Builds nativos (`expo-dev-client`) validados en **Android Emulator** (AVDs API 34/35) e **iOS Simulator** (iPhone 15/16), junto con scripts de simulación de escenarios (`scripts/sim-android.sh`, `scripts/sim-ios.sh`):
+* **GPS / Ubicación simulada** (`adb emu geo fix` / `xcrun simctl location`).
+* **Modo avión / Red offline** y restauración de conectividad.
+* **Permisos nativos** (cámara y ubicación: conceder, denegar, revocar).
+* **Rotación de pantalla** (Portrait / Landscape).
+
+### 10.2. Seguridad TDD y Auditoría Estática
+* **Hashing de contraseñas (`PasswordHasher`):** `sha256$<iter>$<saltHex>$<digestHex>` con `expo-crypto` (10 000 iteraciones, salt de 16 bytes) y migración automática desde formato legacy U2.
+* **Protección contra fuerza bruta (`LoginRateLimiter`):** bloqueo de 30 s tras 5 intentos fallidos, aislado por usuario.
+* **Logger seguro (`DebugLogger`):** silencio total en producción (`isDev = false`), redacción recursiva de secretos y tokens `Bearer`.
+* **Anti *path traversal*:** validación estricta de rutas en `photoService` y `taskStorage`.
+* **Resultados de verificación:** `206 pass` en `16` archivos (`97.31 %` líneas, `97.92 %` funciones), `tsc --noEmit` limpio, `expo lint` limpio y `bun run audit:security` con `0` hallazgos en `55` archivos.
+
+### 10.3. Depuración Avanzada y Profiling
+Los hallazgos reales de depuración (RN DevTools / Hermes, Perf Monitor, `adb logcat`, `xcrun simctl log`), causa raíz, fixes TDD y métricas Antes/Después bajo estrés están documentados en [`docs/Debugging_Log.md`](docs/Debugging_Log.md).
+
+### 10.4. Suite E2E Automatizada con Appium 2 + WebdriverIO
+Los 7 specs E2E (`e2e/specs/01-auth-login-security.e2e.ts` .. `07-offline-stability.e2e.ts`) utilizan Page Objects y selectores deterministas (`TEST_IDS` en `src/constants/testIds.ts`):
+
+```bash
+# Levantar servidor Appium 2
+bun run appium:start
+
+# Ejecutar suite E2E completa en Android Emulator e iOS Simulator
+bun run e2e:android
+bun run e2e:ios
+```
+
+Las evidencias visuales y capturas por fase se encuentran en [`docs/evidencias/u3/`](docs/evidencias/u3/).
+
+| iOS Simulator (Appium + WebdriverIO) | Android Emulator (Appium + WebdriverIO) |
+| :---: | :---: |
+| ![E2E iOS - Tasks CRUD](docs/evidencias/u3/fase-6/ios/03-tasks-crud.png) | ![E2E Android - Tasks CRUD](docs/evidencias/u3/fase-6/android/03-tasks-crud.png) |
+
+* 🎬 **Video E2E iOS (Appium + WebdriverIO):** [https://youtu.be/MTpeQo-1emA](https://youtu.be/MTpeQo-1emA)
+* 🎬 **Video E2E Android (Appium + WebdriverIO):** [https://youtu.be/8McHCWfiyCc](https://youtu.be/8McHCWfiyCc)
+* 🎬 **Video Final / Defensa Técnica Unidad 3:** [https://youtu.be/xYqlz46E6z4](https://youtu.be/xYqlz46E6z4)

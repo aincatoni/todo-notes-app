@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'bun:test';
 import { FakeClock } from './fakes/FakeClock';
 import { FakeKeyValueStore } from './fakes/FakeKeyValueStore';
 import { FakeNetwork } from './fakes/FakeNetwork';
+import { FakePasswordHasher } from './fakes/FakePasswordHasher';
 import { FakeSecureStore } from './fakes/FakeSecureStore';
 import { SeqIdGenerator } from './fakes/SeqIdGenerator';
 import { createFakeFetch, FakeFetchController } from './fakes/fakeFetch';
@@ -18,6 +19,7 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
   let clock: FakeClock;
   let kvStore: FakeKeyValueStore;
   let taskStorage: TaskStorage;
+  let hasher: FakePasswordHasher;
   let secureStore: FakeSecureStore;
   let network: FakeNetwork;
   let fakeFetch: FakeFetchController;
@@ -26,7 +28,8 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
     clock = new FakeClock(1700000000000);
     clock.useManualTimers(true);
     kvStore = new FakeKeyValueStore();
-    taskStorage = createTaskStorage(kvStore);
+    hasher = new FakePasswordHasher();
+    taskStorage = createTaskStorage(kvStore, hasher);
     secureStore = new FakeSecureStore();
     network = new FakeNetwork(true);
     fakeFetch = createFakeFetch();
@@ -359,6 +362,7 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
       const localAuthApi = createLocalAuthApi({
         taskStorage,
         clock,
+        hasher,
       });
       const authService = createAuthService({
         authApi: localAuthApi,
@@ -367,6 +371,7 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
         network,
         clock,
         idGenerator,
+        hasher,
       });
       return { authService, localAuthApi, idGenerator };
     }
@@ -389,7 +394,14 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
       expect(bundle.session.accessToken).toContain('local-session-task-id-1');
 
       const accounts = await taskStorage.getAccounts();
-      expect(accounts.some((a) => a.username === 'ain@ipss.cl')).toBe(true);
+      const createdAccount = accounts.find((a) => a.username === 'ain@ipss.cl');
+      expect(createdAccount).toBeDefined();
+      expect(createdAccount?.password).toBeUndefined();
+      expect(createdAccount?.passwordHash.startsWith('sha256$')).toBe(true);
+      expect(JSON.stringify(accounts)).not.toContain('claveSegura123');
+      expect(
+        await hasher.verify('claveSegura123', createdAccount!.passwordHash)
+      ).toBe(true);
 
       const secureDump = secureStore.dump();
       expect(secureDump['session_v1']).toContain(bundle.session.accessToken);
@@ -503,6 +515,43 @@ describe('authService (R1, R2, R3, R4, R14, CU-01, CU-02)', () => {
       const refreshed = await authService.refreshSession();
       expect(refreshed.user.id).toBe(newUserId);
       expect(refreshed.session.accessToken).not.toBe(loggedIn.session.accessToken);
+    });
+
+    it('R28: 5 intentos fallidos consecutivos bloquean el usuario por 30 s (AUTH_RATE_LIMITED) y se desbloquea al vencer', async () => {
+      const { authService } = buildLocalAuthStack();
+
+      for (let i = 0; i < 5; i += 1) {
+        let attemptErr: unknown;
+        try {
+          await authService.login('emilys', 'wrongpass');
+        } catch (err) {
+          attemptErr = err;
+        }
+        expect(isAppError(attemptErr) && attemptErr.code).toBe(
+          'AUTH_INVALID_CREDENTIALS'
+        );
+      }
+
+      // Incluso con la contraseña correcta debe rechazar con AUTH_RATE_LIMITED
+      let lockedErr: unknown;
+      try {
+        await authService.login('EMILYS', 'emilyspass');
+      } catch (err) {
+        lockedErr = err;
+      }
+      expect(isAppError(lockedErr) && lockedErr.code).toBe(
+        'AUTH_RATE_LIMITED'
+      );
+
+      // Otra cuenta sigue pudiendo iniciar sesión normalmente
+      const other = await authService.login('michaelw', 'michaelwpass');
+      expect(other.user.username).toBe('michaelw');
+      await authService.logout();
+
+      // Al avanzar 30 s vuelve a permitir login y reinicia el contador
+      clock.advance(30_000);
+      const recovered = await authService.login('emilys', 'emilyspass');
+      expect(recovered.user.username).toBe('emilys');
     });
   });
 });

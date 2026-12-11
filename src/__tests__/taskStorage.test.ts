@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'bun:test';
 import { FakeKeyValueStore } from './fakes/FakeKeyValueStore';
+import { FakePasswordHasher } from './fakes/FakePasswordHasher';
 import { aTask } from './builders';
 import { createTaskStorage } from '../storage/taskStorage';
 import { SyncOperation } from '../types/task';
@@ -150,35 +151,77 @@ describe('taskStorage sobre KeyValueStore (R2, B2, B5, Domain §8)', () => {
     expect(await storage.getLastUser()).toBeNull();
   });
 
-  it('inicializa users_v1 con las 2 cuentas semilla cuando aún no existe', async () => {
-    const storage = createTaskStorage(store);
+  it('inicializa users_v1 con las 2 cuentas semilla hasheadas cuando aún no existe (R26)', async () => {
+    const hasher = new FakePasswordHasher();
+    const storage = createTaskStorage(store, hasher);
 
     const accounts = await storage.getAccounts();
+    const serialized = JSON.stringify(accounts);
 
     expect(accounts).toHaveLength(2);
     expect(accounts.map((a) => a.username)).toEqual(['emilys', 'michaelw']);
     expect(accounts[0]).toMatchObject({
       id: '1',
       username: 'emilys',
-      password: 'emilyspass',
       displayName: 'Emily Johnson',
     });
     expect(accounts[1]).toMatchObject({
       id: '2',
       username: 'michaelw',
-      password: 'michaelwpass',
       displayName: 'Michael Williams',
     });
+    expect(accounts[0].password).toBeUndefined();
+    expect(accounts[1].password).toBeUndefined();
+    expect(accounts[0].passwordHash.startsWith('sha256$')).toBe(true);
+    expect(accounts[1].passwordHash.startsWith('sha256$')).toBe(true);
+    expect(serialized).not.toContain('emilyspass');
+    expect(serialized).not.toContain('michaelwpass');
+    expect(serialized).not.toContain('"password":');
+    expect(await hasher.verify('emilyspass', accounts[0].passwordHash)).toBe(true);
+    expect(await hasher.verify('michaelwpass', accounts[1].passwordHash)).toBe(true);
     expect(await store.get('users_v1')).not.toBeNull();
   });
 
+  it('migra automáticamente cuentas legacy U2 con password plano a passwordHash y elimina password (R26)', async () => {
+    const hasher = new FakePasswordHasher();
+    await store.set(
+      'users_v1',
+      JSON.stringify([
+        {
+          id: 'legacy-1',
+          username: 'olduser',
+          password: 'oldpassword',
+          displayName: 'Usuario Legacy',
+          createdAt: 100,
+        },
+      ])
+    );
+
+    const storage = createTaskStorage(store, hasher);
+    const migrated = await storage.getAccounts();
+
+    expect(migrated).toHaveLength(1);
+    expect(migrated[0].password).toBeUndefined();
+    expect(migrated[0].passwordHash.startsWith('sha256$')).toBe(true);
+    expect(await hasher.verify('oldpassword', migrated[0].passwordHash)).toBe(
+      true
+    );
+
+    const persistedRaw = await store.get('users_v1');
+    expect(persistedRaw).not.toBeNull();
+    expect(persistedRaw).not.toContain('oldpassword');
+    expect(persistedRaw).not.toContain('"password":');
+  });
+
   it('persiste nuevas cuentas locales en users_v1 y tolera JSON corrupto sin lanzar error', async () => {
-    const storage = createTaskStorage(store);
+    const hasher = new FakePasswordHasher();
+    const storage = createTaskStorage(store, hasher);
     const seeds = await storage.getAccounts();
+    const passwordHash = await hasher.hash('miPassword123');
     const customAccount: LocalAccount = {
       id: 'user-3',
       username: 'ain@ipss.cl',
-      password: 'miPassword123',
+      passwordHash,
       displayName: 'Ain Catoni',
       createdAt: 1700000000000,
     };
